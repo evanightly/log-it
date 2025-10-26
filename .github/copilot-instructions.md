@@ -44,16 +44,17 @@ This application is a Laravel application and its main Laravel ecosystems packag
 5. Superadmin and Admin can oversee Employee Logs and Work Location with its shifts (name, start time, end time)
 6. Employees can create and manage their own logs
 7. The log data includes:
-    - Date
-    - Technician Name (Autofill from logged in user)
-    - Work Location (Studio, Recording (Rekaman), Multimedia, Field (Lapangan), Overtime (Lembur)), theres no relation in which location belongs to which user, all users can select any location
-    - Shift (Will show in dropdown based on selected Work Location, for example: Pagi (07.00 - 15.00), Sore (15.00 - 23.00), Malam (23.00 - 07.00)), note: if theres no shift for selected work location, the dropdown will be disabled
-    - Work Details will include multiple textareas and each textarea will represent a task or activity done during the day.
+    - Date (Autofill with current date, cant be changed for now)
+    - Technician Name (Autofill from logged in user) taken from [User](../app/Models/User.php) model
+    - [WorkLocation](../app/Models/WorkLocation.php) Work Location (Studio, Recording (Rekaman), Multimedia, Field (Lapangan), Overtime (Lembur)), theres no relation in which location belongs to which user, all users can select any location
+    - [Shift](../app/Models/Shift.php) (Will show in dropdown based on selected Work Location, for example: Pagi (07.00 - 15.00), Sore (15.00 - 23.00), Malam (23.00 - 07.00)), note: if theres no shift for selected work location, the dropdown will be disabled
+    - [LogbookWorkDetail](../app/Models/LogbookWorkDetail.php) Work Details will include multiple textareas and each textarea will represent a task or activity done during the day.
     - Additional Notes
-    - Evidence (Multiple File Uploads - Images)
-    - Status (e.g., Pending, Approved, Rejected)
-    - Priority Level
-8. Lastly, after creating a log, there will be log publishing feature to google drive folder, but i will ask you later when we reach that part, heres the explanation about log publishing feature:
+    - [LogbookEvidence](../app/Models/LogbookEvidence.php) Evidence (Multiple File Uploads - Images)
+    - [LogbookDigitalPhoto](../app/Models/LogbookDigitalPhoto.php) Digital Photos (Multiple File Uploads - Images)
+    - [LogbookMediaSocialPhoto](../app/Models/LogbookMediaSocialPhoto.php) Media Social Photos (Multiple File Uploads - Images)
+8. When viewing logbook index page, superadmin and admins can oversee all logbooks, while employee can only see their own logbooks.
+9. Lastly, after creating a log, there will be log publishing feature to google drive folder, but i will ask you later when we reach that part, heres the explanation about log publishing feature:
     - After an employee creates a log, it will automatically be published to a designated Google Drive folder.
     - The system will generate a formatted document (PDF or Google Docs) containing all the log details, including images.
     - The document will be automatically uploaded to the specified Google Drive folder:
@@ -62,6 +63,9 @@ This application is a Laravel application and its main Laravel ecosystems packag
         - LogbookMediaSocialPhotos will be stored in a subfolder named "media_social_photos" within the main log folder.
     - A shareable link to the document will be generated and stored in the system for easy access and sharing.
     - Employees and Admins can view or share the published log document via the provided link.
+10. Dashboard will show log statistics based on role:
+    - Superadmin and Admin: Total Logs, Logs per Work Location, Logs per Employee
+    - Employee: Total Logs, Logs per Work Location (only their own logs)
 
 ## Conventions
 
@@ -332,7 +336,7 @@ Route::get('/users', function () {
   it('returns all', function () {
   $response = $this->postJson('/api/docs', []);
 
-                          $response->assertSuccessful();
+                                    $response->assertSuccessful();
 
     });
     </code-snippet>
@@ -470,13 +474,13 @@ defaults
 
 - When listing items, use gap utilities for spacing, don't use margins.
 
-                        <code-snippet name="Valid Flex Gap Spacing Example" lang="html">
-                            <div class="flex gap-8">
-                                <div>Superior</div>
-                                <div>Michigan</div>
-                                <div>Erie</div>
-                            </div>
-                        </code-snippet>
+                                  <code-snippet name="Valid Flex Gap Spacing Example" lang="html">
+                                      <div class="flex gap-8">
+                                          <div>Superior</div>
+                                          <div>Michigan</div>
+                                          <div>Erie</div>
+                                      </div>
+                                  </code-snippet>
 
 ### Dark Mode
 

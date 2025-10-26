@@ -8,6 +8,8 @@ use App\Http\Controllers\LogbookWorkDetailController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
+use App\Http\Controllers\WorkLocationController;
+use App\Http\Controllers\ShiftController;
 
 Route::get('/', function () {
     return Inertia::render('welcome', [
@@ -25,5 +27,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('logbook-digital-photos', LogbookDigitalPhotoController::class);
     Route::resource('logbook-media-social-photos', LogbookMediaSocialPhotoController::class);
 });
+
+Route::resource('work-locations', WorkLocationController::class);
+
+Route::resource('shifts', ShiftController::class);
 
 require __DIR__ . '/settings.php';
