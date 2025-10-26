@@ -2,6 +2,10 @@
 
 namespace App\Data\Logbook;
 
+use App\Data\LogbookDigitalPhoto\LogbookDigitalPhotoData;
+use App\Data\LogbookEvidence\LogbookEvidenceData;
+use App\Data\LogbookMediaSocialPhoto\LogbookMediaSocialPhotoData;
+use App\Data\LogbookWorkDetail\LogbookWorkDetailData;
 use App\Data\Shift\ShiftData;
 use App\Data\User\UserData;
 use App\Data\WorkLocation\WorkLocationData;
@@ -12,8 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
 #[TypeScript]
-class LogbookData extends Data
-{
+class LogbookData extends Data {
     public function __construct(
         public int|Optional $id,
         public ?string $date,
@@ -26,11 +29,17 @@ class LogbookData extends Data
         public ?WorkLocationData $work_location,
         #[TypeScriptType('App.Data.Shift.ShiftData | null')]
         public ?ShiftData $shift,
+        #[TypeScriptType('App.Data.LogbookWorkDetail.LogbookWorkDetailData[]')]
+        public array|Optional $work_details,
+        #[TypeScriptType('App.Data.LogbookEvidence.LogbookEvidenceData[]')]
+        public array|Optional $evidences,
+        #[TypeScriptType('App.Data.LogbookDigitalPhoto.LogbookDigitalPhotoData[]')]
+        public array|Optional $digital_photos,
+        #[TypeScriptType('App.Data.LogbookMediaSocialPhoto.LogbookMediaSocialPhotoData[]')]
+        public array|Optional $media_social_photos,
     ) {}
 
-
-    public static function fromModel(Logbook $model): self
-    {
+    public static function fromModel(Logbook $model): self {
         return new self(
             id: $model->getKey(),
             date: $model->date?->toIso8601String(),
@@ -46,6 +55,18 @@ class LogbookData extends Data
             shift: $model->relationLoaded('shift') && $model->shift
                 ? ShiftData::fromModel($model->shift)
                 : null,
+            work_details: $model->relationLoaded('work_details')
+                ? $model->work_details->map(fn ($workDetail) => LogbookWorkDetailData::fromModel($workDetail))->all()
+                : Optional::create(),
+            evidences: $model->relationLoaded('evidences')
+                ? $model->evidences->map(fn ($evidence) => LogbookEvidenceData::fromModel($evidence))->all()
+                : Optional::create(),
+            digital_photos: $model->relationLoaded('digital_photos')
+                ? $model->digital_photos->map(fn ($photo) => LogbookDigitalPhotoData::fromModel($photo))->all()
+                : Optional::create(),
+            media_social_photos: $model->relationLoaded('media_social_photos')
+                ? $model->media_social_photos->map(fn ($photo) => LogbookMediaSocialPhotoData::fromModel($photo))->all()
+                : Optional::create(),
         );
     }
 }

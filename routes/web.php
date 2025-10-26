@@ -5,6 +5,7 @@ use App\Http\Controllers\LogbookDigitalPhotoController;
 use App\Http\Controllers\LogbookEvidenceController;
 use App\Http\Controllers\LogbookMediaSocialPhotoController;
 use App\Http\Controllers\LogbookWorkDetailController;
+use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WorkLocationController;
 use App\Http\Controllers\WorkLocationShiftController;
@@ -22,6 +23,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
     Route::resource('users', UserController::class);
     Route::resource('logbooks', LogbookController::class);
+    Route::resource('shifts', ShiftController::class);
     Route::resource('logbook-work-details', LogbookWorkDetailController::class);
     Route::resource('logbook-evidences', LogbookEvidenceController::class);
     Route::resource('logbook-digital-photos', LogbookDigitalPhotoController::class);

@@ -1,3 +1,4 @@
+import LogbookController from '@/actions/App/Http/Controllers/LogbookController';
 import UserController from '@/actions/App/Http/Controllers/UserController';
 import WorkLocationController from '@/actions/App/Http/Controllers/WorkLocationController';
 import { Breadcrumbs } from '@/components/breadcrumbs';
@@ -15,7 +16,7 @@ import { dashboard } from '@/routes';
 import { type BreadcrumbItem, type NavItem, type SharedData } from '@/types';
 import { RoleEnum } from '@/types/enums.generated';
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, Menu, Search, User } from 'lucide-react';
+import { BookOpen, Building, Folder, LayoutGrid, Menu, Search, User } from 'lucide-react';
 import AppLogo from './app-logo';
 import AppLogoIcon from './app-logo-icon';
 
@@ -50,6 +51,11 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
             href: dashboard(),
             icon: LayoutGrid,
         },
+        {
+            title: 'Logbook',
+            href: LogbookController.index(),
+            icon: BookOpen,
+        },
     ];
 
     if (isSuperAdmin || isAdmin) {
@@ -62,7 +68,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
             {
                 title: 'Lokasi Kerja',
                 href: WorkLocationController.index(),
-                icon: Folder,
+                icon: Building,
             },
         );
     }

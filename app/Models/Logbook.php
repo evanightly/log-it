@@ -2,15 +2,12 @@
 
 namespace App\Models;
 
-use App\Models\Shift;
-use App\Models\User;
-use App\Models\WorkLocation;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Logbook extends Model
-{
+class Logbook extends Model {
     use HasFactory;
 
     /**
@@ -27,25 +24,37 @@ class Logbook extends Model
     /**
      * @return array<string, string>
      */
-    protected function casts(): array
-    {
+    protected function casts(): array {
         return [
-            'date' => 'datetime',
+            'date' => 'date',
         ];
     }
 
-    public function technician(): BelongsTo
-    {
+    public function technician(): BelongsTo {
         return $this->belongsTo(User::class);
     }
 
-    public function work_location(): BelongsTo
-    {
+    public function work_location(): BelongsTo {
         return $this->belongsTo(WorkLocation::class);
     }
 
-    public function shift(): BelongsTo
-    {
+    public function shift(): BelongsTo {
         return $this->belongsTo(Shift::class);
+    }
+
+    public function work_details(): HasMany {
+        return $this->hasMany(LogbookWorkDetail::class);
+    }
+
+    public function evidences(): HasMany {
+        return $this->hasMany(LogbookEvidence::class);
+    }
+
+    public function digital_photos(): HasMany {
+        return $this->hasMany(LogbookDigitalPhoto::class);
+    }
+
+    public function media_social_photos(): HasMany {
+        return $this->hasMany(LogbookMediaSocialPhoto::class);
     }
 }
