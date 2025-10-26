@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LogbookController;
 use App\Http\Controllers\LogbookDigitalPhotoController;
 use App\Http\Controllers\LogbookEvidenceController;
@@ -20,7 +21,7 @@ Route::get('/', function () {
 })->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::resource('users', UserController::class);
     Route::resource('logbooks', LogbookController::class);
     Route::resource('shifts', ShiftController::class);

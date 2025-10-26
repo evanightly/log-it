@@ -1,3 +1,26 @@
+declare namespace App.Data.Dashboard {
+    export type CountByLabelData = {
+        label: string;
+        count: number;
+    };
+    export type DashboardData = {
+        filters: App.Data.Dashboard.DashboardFilterData;
+        totals: App.Data.Dashboard.DashboardTotalsData;
+        logs_per_work_location: any;
+        logs_per_employee: any;
+        employees_per_role: any;
+        active_role: string;
+    };
+    export type DashboardFilterData = {
+        date_from: string | null;
+        date_to: string | null;
+    };
+    export type DashboardTotalsData = {
+        total_logs: number;
+        active_employees: number | null;
+        total_employees: number | null;
+    };
+}
 declare namespace App.Data.Logbook {
     export type LogbookData = {
         id: any | number;
