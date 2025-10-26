@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\LogbookController;
+use App\Http\Controllers\LogbookDigitalPhotoController;
+use App\Http\Controllers\LogbookEvidenceController;
+use App\Http\Controllers\LogbookMediaSocialPhotoController;
+use App\Http\Controllers\LogbookWorkDetailController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
@@ -16,6 +20,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         return Inertia::render('dashboard');
     })->name('dashboard');
     Route::resource('logbooks', LogbookController::class);
+    Route::resource('logbook-work-details', LogbookWorkDetailController::class);
+    Route::resource('logbook-evidences', LogbookEvidenceController::class);
+    Route::resource('logbook-digital-photos', LogbookDigitalPhotoController::class);
+    Route::resource('logbook-media-social-photos', LogbookMediaSocialPhotoController::class);
 });
 
 require __DIR__ . '/settings.php';
