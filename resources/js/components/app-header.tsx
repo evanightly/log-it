@@ -1,4 +1,5 @@
 import UserController from '@/actions/App/Http/Controllers/UserController';
+import WorkLocationController from '@/actions/App/Http/Controllers/WorkLocationController';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Icon } from '@/components/icon';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -52,12 +53,20 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
     ];
 
     if (isSuperAdmin || isAdmin) {
-        mainNavItems.push({
-            title: 'Pengguna',
-            href: UserController.index(),
-            icon: User,
-        });
+        mainNavItems.push(
+            {
+                title: 'Pengguna',
+                href: UserController.index(),
+                icon: User,
+            },
+            {
+                title: 'Lokasi Kerja',
+                href: WorkLocationController.index(),
+                icon: Folder,
+            },
+        );
     }
+
     return (
         <>
             <div className='border-b border-sidebar-border/80'>

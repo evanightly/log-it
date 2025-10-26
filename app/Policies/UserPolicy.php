@@ -18,37 +18,34 @@ class UserPolicy {
     }
 
     public function viewAny(User $user): bool {
-        return  $user->role === RoleEnum::Admin->value;
+        return false;
     }
 
     public function view(User $user, User $target): bool {
-        return  $user->role === RoleEnum::Admin->value;
+        return false;
     }
 
     public function create(User $user): bool {
-        return  $user->role === RoleEnum::Admin->value;
+        return $user->role === RoleEnum::Admin->value;
     }
 
     public function update(User $user, User $target): bool {
-        return $target->role === RoleEnum::Admin;
+        return false;
     }
 
     public function delete(User $user, User $target): bool {
-        if($user->id === $target->id){
-            return false;
-        }
-        return $target->role === RoleEnum::Admin ;
+        return false;
     }
 
     public function deleteAny(User $user): bool {
-        return  $user->role === RoleEnum::Admin->value;
+        return false;
     }
 
     public function restore(User $user, User $target): bool {
-        return  $user->role === RoleEnum::Admin->value;
+        return false;
     }
 
     public function forceDelete(User $user, User $target): bool {
-        return  $user->role === RoleEnum::Admin->value;
+        return false;
     }
 }

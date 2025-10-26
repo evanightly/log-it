@@ -11,9 +11,10 @@ return new class extends Migration {
     public function up(): void {
         Schema::create('shifts', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->nullable();
+            $table->foreignId('work_location_id')->constrained()->cascadeOnDelete();
+            $table->string('name');
             $table->time('start_time');
-            $table->timestamp('end_time');
+            $table->time('end_time');
             $table->timestamps();
         });
     }

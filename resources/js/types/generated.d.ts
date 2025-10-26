@@ -49,9 +49,13 @@ declare namespace App.Data.LogbookWorkDetail {
 declare namespace App.Data.Shift {
     export type ShiftData = {
         id: any | number;
+        work_location_id: number;
         name: string | null;
         start_time: string | null;
         end_time: string | null;
+        start_time_label: string | null;
+        end_time_label: string | null;
+        time_range_label: string | null;
         created_at: string | null;
         updated_at: string | null;
     };
@@ -70,6 +74,7 @@ declare namespace App.Data.WorkLocation {
     export type WorkLocationData = {
         id: any | number;
         name: string | null;
+        shifts_count: any | number;
         created_at: string | null;
         updated_at: string | null;
     };
