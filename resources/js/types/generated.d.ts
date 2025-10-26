@@ -56,6 +56,16 @@ declare namespace App.Data.Shift {
         updated_at: string | null;
     };
 }
+declare namespace App.Data.User {
+    export type UserData = {
+        id: any | number;
+        name: string | null;
+        email: string | null;
+        role: string | null;
+        created_at: string | null;
+        updated_at: string | null;
+    };
+}
 declare namespace App.Data.WorkLocation {
     export type WorkLocationData = {
         id: any | number;
@@ -68,6 +78,6 @@ declare namespace App.Support {
     export enum RoleEnum {
         SuperAdmin = 'SuperAdmin',
         Admin = 'Admin',
-        User = 'User',
+        Employee = 'Employee',
     }
 }

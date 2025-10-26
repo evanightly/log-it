@@ -12,23 +12,11 @@ import { useInitials } from '@/hooks/use-initials';
 import { cn, isSameUrl, resolveUrl } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { type BreadcrumbItem, type NavItem, type SharedData } from '@/types';
+import { RoleEnum } from '@/types/enums.generated';
 import { Link, usePage } from '@inertiajs/react';
 import { BookOpen, Folder, LayoutGrid, Menu, Search, User } from 'lucide-react';
 import AppLogo from './app-logo';
 import AppLogoIcon from './app-logo-icon';
-
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-    {
-        title: 'Users',
-        href: UserController.index(),
-        icon: User,
-    },
-];
 
 const rightNavItems: NavItem[] = [
     {
@@ -53,6 +41,23 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
     const page = usePage<SharedData>();
     const { auth } = page.props;
     const getInitials = useInitials();
+    const isSuperAdmin = auth.user.role === RoleEnum.SuperAdmin;
+    const isAdmin = auth.user.role === RoleEnum.Admin;
+    const mainNavItems: NavItem[] = [
+        {
+            title: 'Dasbor',
+            href: dashboard(),
+            icon: LayoutGrid,
+        },
+    ];
+
+    if (isSuperAdmin || isAdmin) {
+        mainNavItems.push({
+            title: 'Pengguna',
+            href: UserController.index(),
+            icon: User,
+        });
+    }
     return (
         <>
             <div className='border-b border-sidebar-border/80'>

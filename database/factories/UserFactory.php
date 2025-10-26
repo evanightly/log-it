@@ -2,14 +2,14 @@
 
 namespace Database\Factories;
 
+use App\Support\RoleEnum;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
  */
-class UserFactory extends Factory
-{
+class UserFactory extends Factory {
     /**
      * The current password being used by the factory.
      */
@@ -20,8 +20,7 @@ class UserFactory extends Factory
      *
      * @return array<string, mixed>
      */
-    public function definition(): array
-    {
+    public function definition(): array {
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
@@ -31,14 +30,14 @@ class UserFactory extends Factory
             'two_factor_secret' => Str::random(10),
             'two_factor_recovery_codes' => Str::random(10),
             'two_factor_confirmed_at' => now(),
+            'role' => RoleEnum::Employee->value,
         ];
     }
 
     /**
      * Indicate that the model's email address should be unverified.
      */
-    public function unverified(): static
-    {
+    public function unverified(): static {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
@@ -47,12 +46,23 @@ class UserFactory extends Factory
     /**
      * Indicate that the model does not have two-factor authentication configured.
      */
-    public function withoutTwoFactor(): static
-    {
+    public function withoutTwoFactor(): static {
         return $this->state(fn (array $attributes) => [
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
+        ]);
+    }
+
+    public function superAdmin(): static {
+        return $this->state(fn (array $attributes) => [
+            'role' => RoleEnum::SuperAdmin->value,
+        ]);
+    }
+
+    public function admin(): static {
+        return $this->state(fn (array $attributes) => [
+            'role' => RoleEnum::Admin->value,
         ]);
     }
 }
