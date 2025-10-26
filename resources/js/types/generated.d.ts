@@ -35,6 +35,9 @@ declare namespace App.Data.Logbook {
         evidences: any;
         digital_photos: any;
         media_social_photos: any;
+        drive_folder_id: string | null;
+        drive_folder_url: string | null;
+        drive_published_at: string | null;
     };
 }
 declare namespace App.Data.LogbookDigitalPhoto {

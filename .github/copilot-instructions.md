@@ -57,15 +57,22 @@ This application is a Laravel application and its main Laravel ecosystems packag
 9. Dashboard will show log statistics based on role:
     - Superadmin and Admin: Total Logs, Logs per Work Location, Logs per Employee, Total Employee per role
     - Employee: Total Logs, Logs per Work Location (only their own logs)
-10. Lastly, after creating a log, there will be log publishing feature to google drive folder, but i will ask you later when we reach that part, heres the explanation about log publishing feature:
-    - After an employee creates a log, it will automatically be published to a designated Google Drive folder.
-    - The system will generate a formatted document (PDF or Google Docs) containing all the log details, including images.
-    - The document will be automatically uploaded to the specified Google Drive folder:
-        - LogbookEvidence will be stored in a subfolder named "evidence" within the main log folder.
-        - LogbookDigitalPhotos will be stored in a subfolder named "digital_photos" within the main log folder.
-        - LogbookMediaSocialPhotos will be stored in a subfolder named "media_social_photos" within the main log folder.
-    - A shareable link to the document will be generated and stored in the system for easy access and sharing.
-    - Employees and Admins can view or share the published log document via the provided link.
+10. Lastly, after creating a log, there will be log publishing feature to google drive folder, but i will ask you later when we reach that part, heres the explanation about log publishing feature: - After an employee creates a log, it will automatically be published to a designated Google Drive folder. - The system will generate a formatted document (PDF or Google Docs) containing all the log details, including images. - The document will be automatically uploaded to the specified Google Drive folder: - LogbookEvidence will be stored in a subfolder named "evidence" within the main log folder. - LogbookDigitalPhotos will be stored in a subfolder named "digital_photos" within the main log folder. - LogbookMediaSocialPhotos will be stored in a subfolder named "media_social_photos" within the main log folder. - A shareable link to the document will be generated and stored in the system for easy access and sharing. - Employees and Admins can view or share the published log document via the provided link.
+    Dashboard Excel
+11. Export to Excel in Admin Dashboard
+
+- In the Admin Dashboard, there is an "Export to Excel" feature that allows admins to download logbook data in Excel format.
+- The exported data is the data that showed in the dashboard, this will include filtered data using daterange filter
+- Tanggal + Waktu Pembuatan Logbook
+- Technician Name (Nama Teknisi)
+- Work Details (Detail Pekerjaan) (Gabungkan semua detail pekerjaan dalam satu sel, pisahkan dengan baris baru)
+- Additional Notes (Keterangan)
+- Link folder foto bukti, diambil dari google drive folder foto bukti di masing masing logbook
+
+## Dev note
+
+1. Add progress indicator when pushing logbook to google drive
+2. Handle upload file error in google drive, probably its because the image file format is webp
 
 ## Conventions
 
@@ -336,7 +343,7 @@ Route::get('/users', function () {
   it('returns all', function () {
   $response = $this->postJson('/api/docs', []);
 
-                                      $response->assertSuccessful();
+                                            $response->assertSuccessful();
 
     });
     </code-snippet>
@@ -474,13 +481,13 @@ defaults
 
 - When listing items, use gap utilities for spacing, don't use margins.
 
-                                    <code-snippet name="Valid Flex Gap Spacing Example" lang="html">
-                                        <div class="flex gap-8">
-                                            <div>Superior</div>
-                                            <div>Michigan</div>
-                                            <div>Erie</div>
-                                        </div>
-                                    </code-snippet>
+                                          <code-snippet name="Valid Flex Gap Spacing Example" lang="html">
+                                              <div class="flex gap-8">
+                                                  <div>Superior</div>
+                                                  <div>Michigan</div>
+                                                  <div>Erie</div>
+                                              </div>
+                                          </code-snippet>
 
 ### Dark Mode
 

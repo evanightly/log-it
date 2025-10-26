@@ -37,6 +37,9 @@ class LogbookData extends Data {
         public array|Optional $digital_photos,
         #[TypeScriptType('App.Data.LogbookMediaSocialPhoto.LogbookMediaSocialPhotoData[]')]
         public array|Optional $media_social_photos,
+        public ?string $drive_folder_id,
+        public ?string $drive_folder_url,
+        public ?string $drive_published_at,
     ) {}
 
     public static function fromModel(Logbook $model): self {
@@ -67,6 +70,9 @@ class LogbookData extends Data {
             media_social_photos: $model->relationLoaded('media_social_photos')
                 ? $model->media_social_photos->map(fn ($photo) => LogbookMediaSocialPhotoData::fromModel($photo))->all()
                 : Optional::create(),
+            drive_folder_id: $model->drive_folder_id,
+            drive_folder_url: $model->drive_folder_url,
+            drive_published_at: $model->drive_published_at?->toIso8601String(),
         );
     }
 }

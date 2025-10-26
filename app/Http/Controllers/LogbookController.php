@@ -7,6 +7,7 @@ use App\Data\User\UserData;
 use App\Data\WorkLocation\WorkLocationData;
 use App\Http\Requests\Logbook\StoreLogbookRequest;
 use App\Http\Requests\Logbook\UpdateLogbookRequest;
+use App\Jobs\PublishLogbookToDrive;
 use App\Models\Logbook;
 use App\Models\LogbookDigitalPhoto;
 use App\Models\LogbookEvidence;
@@ -172,6 +173,10 @@ class LogbookController extends BaseResourceController {
             return $logbook;
         });
 
+        if (config('logbook.drive.enabled')) {
+            PublishLogbookToDrive::dispatch($logbook->getKey())->afterCommit();
+        }
+
         return redirect()
             ->route('logbooks.show', $logbook)
             ->with('flash.success', 'Logbook berhasil dibuat.');
@@ -209,6 +214,10 @@ class LogbookController extends BaseResourceController {
             $this->storeAttachments($logbook, $validated['digital_photos'] ?? null, 'digital_photos');
             $this->storeAttachments($logbook, $validated['media_social_photos'] ?? null, 'media_social_photos');
         });
+
+        if (config('logbook.drive.enabled')) {
+            PublishLogbookToDrive::dispatch($logbook->getKey())->afterCommit();
+        }
 
         return redirect()
             ->route('logbooks.show', $logbook)

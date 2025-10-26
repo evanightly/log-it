@@ -19,6 +19,9 @@ class Logbook extends Model {
         'technician_id',
         'work_location_id',
         'shift_id',
+        'drive_folder_id',
+        'drive_folder_url',
+        'drive_published_at',
     ];
 
     /**
@@ -27,6 +30,7 @@ class Logbook extends Model {
     protected function casts(): array {
         return [
             'date' => 'date',
+            'drive_published_at' => 'datetime',
         ];
     }
 
