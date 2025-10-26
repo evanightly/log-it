@@ -10,6 +10,7 @@ use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use App\Http\Controllers\WorkLocationController;
 use App\Http\Controllers\ShiftController;
+use App\Http\Controllers\UserController;
 
 Route::get('/', function () {
     return Inertia::render('welcome', [
@@ -18,18 +19,15 @@ Route::get('/', function () {
 })->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
+    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::resource('users', UserController::class);
     Route::resource('logbooks', LogbookController::class);
     Route::resource('logbook-work-details', LogbookWorkDetailController::class);
     Route::resource('logbook-evidences', LogbookEvidenceController::class);
     Route::resource('logbook-digital-photos', LogbookDigitalPhotoController::class);
     Route::resource('logbook-media-social-photos', LogbookMediaSocialPhotoController::class);
+    Route::resource('work-locations', WorkLocationController::class);
+    Route::resource('shifts', ShiftController::class);
 });
-
-Route::resource('work-locations', WorkLocationController::class);
-
-Route::resource('shifts', ShiftController::class);
 
 require __DIR__ . '/settings.php';

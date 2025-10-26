@@ -3,16 +3,17 @@ import LogbookController from '@/actions/App/Http/Controllers/LogbookController'
 import ShiftController from '@/actions/App/Http/Controllers/ShiftController';
 import UserController from '@/actions/App/Http/Controllers/UserController';
 import WorkLocationController from '@/actions/App/Http/Controllers/WorkLocationController';
-import qp from '@/lib/qp';
-import type { ChangeEvent, FormEvent } from 'react';
+import type { ColumnDef } from '@tanstack/react-table';
+import type { ColumnFilterMeta } from '@/components/ui/data-table-types';
 import type { DataTableFilters } from '@/components/ui/data-table-types';
 import type { PaginationMeta } from '@/components/ui/data-table-types';
 import { Button } from '@/components/ui/button';
+import { DataTable } from '@/components/ui/data-table';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Head, Link, router } from '@inertiajs/react';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { MoreHorizontal } from 'lucide-react';
 import { confirm } from '@/lib/confirmation-utils';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 
 
 
@@ -30,162 +31,6 @@ interface LogbookIndexProps {
 }
 
 export default function LogbookIndex({ logbooks, filters = null, sort = null, filteredData: initialFilteredData = null }: LogbookIndexProps) {
-  const rows = Array.isArray(logbooks?.data) ? logbooks.data : [];
-    void initialFilteredData;
-  const paginationLinks = Array.isArray(logbooks?.links)
-    ? (logbooks.links as Array<{ url: string | null; label?: unknown; active?: boolean }>)
-    : [];
-  const paginationMeta = (logbooks?.meta as { from?: number; to?: number; total?: number } | undefined);
-  const paginationSummary =
-    paginationMeta &&
-    typeof paginationMeta.from === 'number' &&
-    typeof paginationMeta.to === 'number' &&
-    typeof paginationMeta.total === 'number'
-      ? `Showing ${paginationMeta.from} to ${paginationMeta.to} of ${paginationMeta.total} results`
-      : null;
-
-  const basePathTarget = LogbookController.index().url;
-  const basePath =
-    typeof basePathTarget === 'string'
-      ? basePathTarget
-      : basePathTarget && typeof basePathTarget === 'object' && 'url' in basePathTarget && typeof basePathTarget.url === 'string'
-        ? basePathTarget.url
-        : String(basePathTarget ?? '');
-  const filtersRecord =
-    filters && typeof filters === 'object' && !Array.isArray(filters)
-      ? (filters as DataTableFilters)
-      : null;
-  const columnFilterRecord =
-    filtersRecord &&
-    typeof filtersRecord.columnFilters === 'object' &&
-    filtersRecord.columnFilters !== null &&
-    !Array.isArray(filtersRecord.columnFilters)
-      ? (filtersRecord.columnFilters as Record<string, unknown>)
-      : {};
-  const searchFilter = (() => {
-    const raw = filtersRecord ? filtersRecord.search : null;
-
-    if (Array.isArray(raw)) {
-      return raw.length > 0 ? String(raw[0]) : '';
-    }
-
-    if (raw === undefined || raw === null) {
-      return '';
-    }
-
-    return String(raw);
-  })();
-  const activeSort = typeof sort === 'string' ? sort : '';
-  const [filtersState, setFiltersState] = useState<{ search: string; sort: string }>(() => ({
-    search: searchFilter,
-    sort: activeSort,
-  }));
-  const [searchInput, setSearchInput] = useState(searchFilter);
-  const syncFromServerRef = useRef(false);
-
-  useEffect(() => {
-    syncFromServerRef.current = true;
-    setFiltersState({ search: searchFilter, sort: activeSort });
-    setSearchInput(searchFilter);
-  }, [searchFilter, activeSort]);
-
-  useEffect(() => {
-    if (syncFromServerRef.current) {
-      syncFromServerRef.current = false;
-      return;
-    }
-
-    const nextSearch = filtersState.search.trim();
-    const nextSort = filtersState.sort ? String(filtersState.sort).trim() : '';
-
-    if (nextSearch === searchFilter && nextSort === activeSort) {
-      return;
-    }
-
-    const merge: Record<string, unknown> = {};
-    const remove: Record<string, unknown> = {};
-
-    const baseFilterValues = { ...columnFilterRecord };
-    const hadSearch = typeof filtersRecord?.search === 'string' && filtersRecord.search.trim().length > 0;
-
-    if (nextSearch.length > 0) {
-      baseFilterValues.search = nextSearch;
-    } else {
-      delete baseFilterValues.search;
-    }
-
-    const filterKeys = Object.keys(baseFilterValues);
-
-    if (filterKeys.length > 0) {
-      merge.filter = baseFilterValues;
-      if (hadSearch && nextSearch.length === 0) {
-        remove.filter = { search: true };
-      }
-    } else if (Object.keys(columnFilterRecord).length > 0 || hadSearch) {
-      remove.filter = true;
-    }
-
-    if (nextSort.length > 0) {
-      merge.sort = nextSort;
-    } else if (activeSort.length > 0) {
-      remove.sort = true;
-    }
-
-    const shouldResetPage = nextSearch !== searchFilter || nextSort !== activeSort;
-
-    if (shouldResetPage) {
-      merge.page = 1;
-      remove.page = true;
-    }
-
-    const target = qp(basePath, {
-      merge,
-      remove,
-    });
-
-    if (typeof window !== 'undefined') {
-      const currentUrl = window.location.pathname + window.location.search;
-      if (currentUrl === target) {
-        return;
-      }
-    }
-
-    router.get(
-      target,
-      {},
-      {
-        preserveScroll: true,
-        preserveState: true,
-      }
-    );
-  }, [filtersState, basePath, activeSort, searchFilter, columnFilterRecord]);
-
-  const handleSearchInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setSearchInput(event.target.value);
-  };
-
-  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setFiltersState((previous) => ({
-      ...previous,
-      search: searchInput.trim(),
-    }));
-  };
-
-  const handleResetSearch = () => {
-    setSearchInput('');
-    setFiltersState((previous) => ({
-      ...previous,
-      search: '',
-    }));
-  };
-
-  const handleSortChange = (value: string) => {
-    setFiltersState((previous) => ({
-      ...previous,
-      sort: value,
-    }));
-  };
   const resolveDestroyUrl = useCallback((id: number) => LogbookController.destroy(id).url, []);
   const handleDelete = useCallback(
     (id: number) => {
@@ -201,148 +46,214 @@ export default function LogbookIndex({ logbooks, filters = null, sort = null, fi
     },
     [resolveDestroyUrl]
   );
+
+  const filteredData = initialFilteredData ?? undefined;
+  const searchValue = typeof filters?.search === 'string' ? filters.search : '';
+  const activeSort = typeof sort === 'string' ? sort : undefined;
+  const columnFilters =
+    filters?.columnFilters && typeof filters.columnFilters === 'object' && !Array.isArray(filters.columnFilters)
+      ? (filters.columnFilters as Record<string, unknown>)
+      : {};
+  const columns = useMemo<(ColumnDef<LogbookRecord> & ColumnFilterMeta)[]>(() => [
+    {
+      id: 'id',
+      accessorKey: 'id',
+      header: 'ID',
+      cell: ({ row }) => (
+        <span className="text-sm font-medium text-foreground">{row.original.id}</span>
+      ),
+      enableSorting: true,
+      enableFiltering: false,
+    },
+    {
+      id: 'date',
+      accessorKey: 'date',
+      header: 'Date',
+      cell: ({ getValue }) => {
+        const value = getValue() as unknown;
+        if (value === null || value === undefined) {
+          return '—';
+        }
+        return String(value);
+      },
+      enableSorting: true,
+      enableFiltering: true,
+      filter: { type: 'daterange', placeholder: 'Filter by date...' },
+    },
+    {
+      id: 'additional_notes',
+      accessorKey: 'additional_notes',
+      header: 'Additional Notes',
+      cell: ({ getValue }) => {
+        const value = getValue() as unknown;
+        if (value === null || value === undefined) {
+          return '—';
+        }
+        return String(value);
+      },
+      enableSorting: true,
+      enableFiltering: true,
+      filter: { type: 'text', placeholder: 'Filter by additional notes...' },
+    },
+    {
+      id: 'created_at',
+      accessorKey: 'created_at',
+      header: 'Created At',
+      cell: ({ getValue }) => {
+        const value = getValue() as unknown;
+        if (value === null || value === undefined) {
+          return '—';
+        }
+        return String(value);
+      },
+      enableSorting: true,
+      enableFiltering: true,
+      filter: { type: 'daterange', placeholder: 'Filter by created at...' },
+    },
+    {
+      id: 'updated_at',
+      accessorKey: 'updated_at',
+      header: 'Updated At',
+      cell: ({ getValue }) => {
+        const value = getValue() as unknown;
+        if (value === null || value === undefined) {
+          return '—';
+        }
+        return String(value);
+      },
+      enableSorting: true,
+      enableFiltering: true,
+      filter: { type: 'daterange', placeholder: 'Filter by updated at...' },
+    },
+    {
+      id: 'technician_id',
+      accessorKey: 'technician_id',
+      header: 'Technician',
+      enableSorting: false,
+      enableFiltering: true,
+      filterOnly: true,
+      filter: {
+        type: 'selector',
+        placeholder: 'Filter by technician...',
+        searchPlaceholder: 'Search technician...',
+        fetchDataUrl: UserController.index().url,
+        valueMapKey: 'technicianOptions',
+        idField: 'id',
+        labelField: 'name',
+      },
+    },
+    {
+      id: 'work_location_id',
+      accessorKey: 'work_location_id',
+      header: 'Work Location',
+      enableSorting: false,
+      enableFiltering: true,
+      filterOnly: true,
+      filter: {
+        type: 'selector',
+        placeholder: 'Filter by work location...',
+        searchPlaceholder: 'Search work location...',
+        fetchDataUrl: WorkLocationController.index().url,
+        valueMapKey: 'workLocationOptions',
+        idField: 'id',
+        labelField: 'name',
+      },
+    },
+    {
+      id: 'shift_id',
+      accessorKey: 'shift_id',
+      header: 'Shift',
+      enableSorting: false,
+      enableFiltering: true,
+      filterOnly: true,
+      filter: {
+        type: 'selector',
+        placeholder: 'Filter by shift...',
+        searchPlaceholder: 'Search shift...',
+        fetchDataUrl: ShiftController.index().url,
+        valueMapKey: 'shiftOptions',
+        idField: 'id',
+        labelField: 'name',
+      },
+    },
+    {
+      id: 'actions',
+      header: 'Actions',
+      cell: ({ row }) => (
+        <div className="flex justify-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8">
+                <MoreHorizontal className="h-4 w-4" />
+                <span className="sr-only">Open menu</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-40">
+              <DropdownMenuItem asChild>
+                <Link href={LogbookController.show(row.original.id).url} className="flex items-center gap-2 text-sm">
+                  View
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href={LogbookController.edit(row.original.id).url} className="flex items-center gap-2 text-sm">
+                  Edit
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={(event) => {
+                  event.preventDefault();
+                  handleDelete(row.original.id);
+                }}
+                className="flex items-center gap-2 text-sm text-destructive focus:text-destructive"
+              >
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      ),
+      enableSorting: false,
+      enableFiltering: false,
+    },
+  ], [handleDelete]);
+
   return (
     <AppLayout>
       <Head title="Logbooks" />
       <div className="container mx-auto py-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Logbooks</h1>
-            <p className="text-sm text-muted-foreground">Manage logbooks in one place.</p>
+            <h1 className="text-3xl font-bold tracking-tight">Logbooks</h1>
+            <p className="text-muted-foreground">Manage logbooks in one place.</p>
           </div>
-          <Button asChild>
-            <Link
-              href={LogbookController.create().url}
-              className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              New Logbook
-            </Link>
-          </Button>
-        </div>
-        <div className="flex flex-col gap-4 rounded-lg border bg-card/60 p-4 md:flex-row md:items-center md:justify-between">
-          <form onSubmit={handleSearch} className="flex w-full flex-col gap-3 sm:max-w-2xl sm:flex-row sm:items-center">
-            <Input
-              name="search"
-              value={searchInput}
-              onChange={handleSearchInputChange}
-              placeholder="Search logbooks..."
-              className="w-full sm:max-w-xs"
-            />
-            <div className="flex items-center gap-2">
-              <Button type="submit" size="sm">Search</Button>
-              {filtersState.search.length > 0 || searchInput.length > 0 ? (
-                <Button type="button" variant="outline" size="sm" onClick={handleResetSearch}">
-                  Clear
-                </Button>
-              ) : null}
-            </div>
-          </form>
-          <div className="flex w-full items-center gap-3 sm:w-auto sm:justify-end">
-            <span className="text-sm font-medium text-muted-foreground">Sort</span>
-            <Select value={filtersState.sort} onValueChange={handleSortChange}>
-              <SelectTrigger className="w-48">
-                <SelectValue placeholder="Sort results" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">Default order</SelectItem>
-                <SelectItem value="-created_at">Newest first</SelectItem>
-                <SelectItem value="created_at">Oldest first</SelectItem>
-                <SelectItem value="date">Date A to Z</SelectItem>
-                <SelectItem value="-date">Date Z to A</SelectItem>
-                <SelectItem value="additional_notes">Additional Notes A to Z</SelectItem>
-                <SelectItem value="-additional_notes">Additional Notes Z to A</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className='flex flex-wrap items-center gap-2 md:flex-nowrap'>
+            <Button asChild>
+              <Link href={LogbookController.create().url}>
+                New Logbook
+              </Link>
+            </Button>
           </div>
         </div>
-        {rows.length === 0 ? (
-          <div className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">
-            No logbooks found yet.
-          </div>
-        ) : (
-          <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
-            <table className="w-full table-auto">
-              <thead className="bg-muted/50">
-                <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">ID</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">Date</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">Additional Notes</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">Created At</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">Updated At</th>
-              <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wide text-muted-foreground">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {rows.map((record) => (
-                  <tr key={record.id} className="hover:bg-muted/40">
-              <td className="px-4 py-3 text-sm font-medium text-foreground">{record.id}</td>
-              <td className="px-4 py-3 text-sm text-muted-foreground whitespace-pre-wrap break-words">{record.date === null || record.date === undefined ? '—' : typeof record.date === 'object' ? JSON.stringify(record.date, null, 2) : String(record.date)}</td>
-              <td className="px-4 py-3 text-sm text-muted-foreground whitespace-pre-wrap break-words">{record.additional_notes === null || record.additional_notes === undefined ? '—' : typeof record.additional_notes === 'object' ? JSON.stringify(record.additional_notes, null, 2) : String(record.additional_notes)}</td>
-              <td className="px-4 py-3 text-sm text-muted-foreground whitespace-pre-wrap break-words">{record.created_at === null || record.created_at === undefined ? '—' : typeof record.created_at === 'object' ? JSON.stringify(record.created_at, null, 2) : String(record.created_at)}</td>
-              <td className="px-4 py-3 text-sm text-muted-foreground whitespace-pre-wrap break-words">{record.updated_at === null || record.updated_at === undefined ? '—' : typeof record.updated_at === 'object' ? JSON.stringify(record.updated_at, null, 2) : String(record.updated_at)}</td>
-              <td className="px-4 py-3 text-sm">
-                <div className="flex items-center justify-end gap-2">
-                  <Link href={LogbookController.show(record.id).url} className="text-sm font-medium text-primary transition-colors hover:text-primary/80">
-                    View
-                  </Link>
-                  <Link href={LogbookController.edit(record.id).url} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                    Edit
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(record.id)}
-                    className="text-sm font-medium text-destructive transition-colors hover:text-destructive/80"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {paginationLinks.length > 1 && (
-              <div className="flex flex-col gap-4 border-t bg-muted/30 px-4 py-3 md:flex-row md:items-center md:justify-between">
-                {paginationSummary ? (
-                  <p className="text-sm text-muted-foreground">{paginationSummary}</p>
-                ) : (
-                  <span className="sr-only">Pagination summary</span>
-                )}
-                <div className="flex flex-wrap items-center gap-2">
-                  {paginationLinks.map((link, index) => {
-                    if (!link || typeof link.label !== 'string') {
-                      return null;
-                    }
-                    const label = String(link.label)
-                      .replace(/&laquo;/g, '«')
-                      .replace(/&raquo;/g, '»')
-                      .replace(/&nbsp;/g, ' ');
-                    if (!link.url) {
-                      return (
-                        <span
-                          key={index}
-                          className="inline-flex items-center justify-center rounded-md border border-transparent px-3 py-1 text-sm text-muted-foreground/60"
-                        >
-                          {label}
-                        </span>
-                      );
-                    }
-                    return (
-                      <Link
-                        key={index}
-                        href={link.url}
-                        preserveScroll
-                        className={`inline-flex items-center justify-center rounded-md border border-transparent px-3 py-1 text-sm transition-colors hover:bg-muted/80 ${link.active ? 'bg-primary text-primary-foreground hover:bg-primary' : 'text-muted-foreground'}`}
-                      >
-                        {label}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+        <DataTable<LogbookRecord>
+          title="Logbooks"
+          data={logbooks.data}
+          columns={columns}
+          pagination={logbooks}
+          filters={{
+            search: searchValue,
+            sort: activeSort,
+            columnFilters,
+          }}
+          filteredData={filteredData}
+          searchPlaceholder="Search logbooks..."
+          enableSearch
+          enableColumnFilters
+          enableMultiSort
+          routeFunction={LogbookController.index}
+          resetRoute={LogbookController.index().url}
+          emptyMessage="No logbooks found"
+          emptyDescription="Try adjusting your filters or create a new logbook"
+        />
       </div>
     </AppLayout>
   );

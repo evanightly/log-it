@@ -9,8 +9,8 @@ use Inertia\Response;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\QueryBuilder;
-
-abstract class BaseResourceController extends Controller
+use Illuminate\Routing\Controller as BaseController;
+abstract class BaseResourceController extends BaseController
 {
     protected string $modelClass;
     protected array $allowedFilters = [];
