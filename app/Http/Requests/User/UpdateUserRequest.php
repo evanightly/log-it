@@ -25,6 +25,7 @@ class UpdateUserRequest extends FormRequest {
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)->ignore($user?->getKey())],
+            'username' => ['required', 'string', 'max:255', 'alpha_dash', Rule::unique(User::class)->ignore($user?->getKey())],
             'role' => ['required', 'string', Rule::in(RoleEnum::toArray())],
             'password' => ['nullable', 'confirmed', Rule::when($shouldValidatePassword, [Password::default()])],
         ];
@@ -37,6 +38,7 @@ class UpdateUserRequest extends FormRequest {
         return [
             'name' => 'nama',
             'email' => 'email',
+            'username' => 'username',
             'role' => 'peran',
             'password' => 'kata sandi',
         ];

@@ -14,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,8 +22,8 @@ class UserController extends BaseResourceController {
     use AuthorizesRequests;
 
     protected string $modelClass = User::class;
-    protected array $allowedFilters = ['created_at', 'email', 'name', 'role', 'search', 'updated_at'];
-    protected array $allowedSorts = ['created_at', 'email', 'id', 'name', 'role', 'updated_at'];
+    protected array $allowedFilters = ['created_at', 'email', 'name', 'role', 'search', 'updated_at', 'username'];
+    protected array $allowedSorts = ['created_at', 'email', 'id', 'name', 'role', 'updated_at', 'username'];
     protected array $allowedIncludes = [];
     protected array $defaultIncludes = [];
     protected array $defaultSorts = ['-created_at'];
@@ -35,8 +36,9 @@ class UserController extends BaseResourceController {
         return [
             'email',
             'name',
+            'username',
             'role',
-            MultiColumnSearchFilter::make(['name', 'email']),
+            MultiColumnSearchFilter::make(['name', 'email', 'username']),
             DateRangeFilter::make('created_at'),
             DateRangeFilter::make('updated_at'),
         ];
@@ -75,6 +77,7 @@ class UserController extends BaseResourceController {
 
         User::create([
             'name' => $attributes['name'],
+            'username' => Str::lower($attributes['username']),
             'email' => $attributes['email'],
             'role' => $attributes['role'],
             'password' => $attributes['password'],
@@ -104,6 +107,10 @@ class UserController extends BaseResourceController {
 
         if (blank($attributes['password'] ?? null)) {
             unset($attributes['password']);
+        }
+
+        if (isset($attributes['username'])) {
+            $attributes['username'] = Str::lower((string) $attributes['username']);
         }
 
         $user->update($attributes);

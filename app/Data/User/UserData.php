@@ -12,6 +12,7 @@ class UserData extends Data {
     public function __construct(
         public int|Optional $id,
         public ?string $name,
+        public ?string $username,
         public ?string $email,
         public ?string $role,
         public ?string $created_at,
@@ -22,6 +23,7 @@ class UserData extends Data {
         return new self(
             id: $model->getKey(),
             name: $model->name,
+            username: $model->username,
             email: $model->email,
             role: $model->role,
             created_at: $model->created_at?->toIso8601String(),

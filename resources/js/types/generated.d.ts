@@ -100,6 +100,7 @@ declare namespace App.Data.User {
     export type UserData = {
         id: any | number;
         name: string | null;
+        username: string | null;
         email: string | null;
         role: string | null;
         created_at: string | null;

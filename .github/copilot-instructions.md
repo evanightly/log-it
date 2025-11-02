@@ -45,7 +45,7 @@ This application is a Laravel application and its main Laravel ecosystems packag
 6. Employees can create and manage their own logs
 7. The log data includes:
     - Date (Autofill with current date, cant be changed for now)
-    - Technician Name (Autofill from logged in user) taken from [User](../app/Models/User.php) model
+    - Employee Name (Autofill from logged in user) taken from [User](../app/Models/User.php) model
     - [WorkLocation](../app/Models/WorkLocation.php) Work Location (Studio, Recording (Rekaman), Multimedia, Field (Lapangan), Overtime (Lembur)), theres no relation in which location belongs to which user, all users can select any location
     - [Shift](../app/Models/Shift.php) (Will show in dropdown based on selected Work Location, for example: Pagi (07.00 - 15.00), Sore (15.00 - 23.00), Malam (23.00 - 07.00)), note: if theres no shift for selected work location, the dropdown will be disabled
     - [LogbookWorkDetail](../app/Models/LogbookWorkDetail.php) Work Details will include multiple textareas and each textarea will represent a task or activity done during the day.
@@ -64,10 +64,51 @@ This application is a Laravel application and its main Laravel ecosystems packag
 - In the Admin Dashboard, there is an "Export to Excel" feature that allows admins to download logbook data in Excel format.
 - The exported data is the data that showed in the dashboard, this will include filtered data using daterange filter
 - Tanggal + Waktu Pembuatan Logbook
-- Technician Name (Nama Teknisi)
+- Employee Name (Nama Karyawan)
 - Work Details (Detail Pekerjaan) (Gabungkan semua detail pekerjaan dalam satu sel, pisahkan dengan baris baru)
 - Additional Notes (Keterangan)
 - Link folder foto bukti, diambil dari google drive folder foto bukti di masing masing logbook
+
+12. Add username as an additional for user authentication
+13. Add reveal password when adding or editing user
+14. Logbook Revision
+    - Logbook date is modifiable, by default those date will be now
+    - Move Catatan Tambahan to be below Work Details and rename "Catatan Tambahan" to "Kendala / Catatan Tambahan"
+    - Editing bug and issues
+        - when editing logbook, the work details always required, even tho there already has work details, so make it optional when editing logbook if theres already work details or handle it properly, this issue happen when i try to modify its description / "Catatan Tambahan"
+        - Also handle the case when managing work details, like adding new work detail, removing work detail, and modifying work detail description
+    - Delete field for Digital Photos and Media Social Photos and entire mechanism related to Digital Photos and Media Social Photos (Crucial)
+15. Logbook Upload to Drive New Mechanism 
+    Note: This mechanism will use queued job to handle the upload process so the user wont wait too long when creating or updating logbook, and add a live progress indicator (probably using laravel reverb broadcast, use mcp to read the docs about it, like how to integrate it, how to use it with laravel 12 useEcho) to show the upload file progress so the user know the upload process is ongoing. Heres the new mechanism:
+    - Remove google docs generation
+    - Evidence images will be uploaded to google drive folder:
+        - format: ~/RRI/Bukti Laporan/[Bulan + Tahun]/[Nama Karyawan]/[all evidence images files from logbook that exist for current month and year]
+        - example: ~/RRI/Bukti Laporan/Maret 2024/Jane Doe/image1.jpg
+        - If the folder already exist, just upload the new images to the existing folder
+        - The uploaded images will have public access
+        - Generate shareable link to the uploaded folder and save it to the logbook record
+        - The folder will contain all images from current month and year for the user
+        - The folder will be created if it doesnt exist
+        - The image insertion will be handled in queued job after the logbook is created or updated
+    - Add report spreadsheet generation using phpspreadsheet
+        - The spreadsheet will contain:
+            - Tanggal Logbook
+            - Nama Karyawan
+            - Link folder bukti (link to google drive folder containing all images from current month and year for the user)
+            - Lokasi Kerja
+            - Shift
+            - Detail Pekerjaan (Gabungkan semua detail pekerjaan dalam satu sel, pisahkan dengan baris baru)
+            - Kendala / Catatan Tambahan
+        - The spreadsheet file will be uploaded to google drive folder:
+            - format: ~/RRI/Laporan Bulanan/[Bulan + Tahun].xlsx
+            - example: ~/RRI/Laporan Bulanan/Maret 2024.xlsx
+            - If the file already exist, just replace the file with the new one (thats why we need to use queued job, so there will be no race condition when multiple user upload logbook on the same month / creating and updating logbook)
+            - The spreadsheet will contain all logbooks from all users on the current month and year
+    - The images will be uploaded to their respective subfolder as before
+
+
+
+
 
 ## Dev note
 

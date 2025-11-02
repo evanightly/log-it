@@ -30,6 +30,7 @@ it('allows super admin to create users with roles', function () {
 
     $payload = [
         'name' => 'Pengguna Baru',
+        'username' => 'pengguna_baru',
         'email' => 'pengguna@example.com',
         'role' => RoleEnum::Admin->value,
         'password' => 'password123',
@@ -41,6 +42,7 @@ it('allows super admin to create users with roles', function () {
     $response->assertRedirect(route('users.index'));
 
     $this->assertDatabaseHas('users', [
+        'username' => 'pengguna_baru',
         'email' => 'pengguna@example.com',
         'role' => RoleEnum::Admin->value,
     ]);
@@ -51,6 +53,7 @@ it('allows admin to create employee users', function () {
 
     $payload = [
         'name' => 'Karyawan Baru',
+        'username' => 'karyawan_baru',
         'email' => 'karyawan@example.com',
         'role' => RoleEnum::Employee->value,
         'password' => 'password123',
@@ -62,6 +65,7 @@ it('allows admin to create employee users', function () {
     $response->assertRedirect(route('users.index'));
 
     $this->assertDatabaseHas('users', [
+        'username' => 'karyawan_baru',
         'email' => 'karyawan@example.com',
         'role' => RoleEnum::Employee->value,
     ]);
@@ -72,6 +76,7 @@ it('prevents admin from assigning non employee roles when creating users', funct
 
     $payload = [
         'name' => 'Coba Admin',
+        'username' => 'coba_admin',
         'email' => 'coba-admin@example.com',
         'role' => RoleEnum::Admin->value,
         'password' => 'password123',
@@ -93,6 +98,7 @@ it('forbids employees from creating users', function () {
 
     $payload = [
         'name' => 'Pengguna Baru',
+        'username' => 'pengguna_employee',
         'email' => 'pengguna@example.com',
         'role' => RoleEnum::Employee->value,
         'password' => 'password123',
@@ -115,6 +121,7 @@ it('allows super admin to update users without changing password when left blank
 
     $payload = [
         'name' => 'Nama Diperbarui',
+        'username' => 'nama_diperbarui',
         'email' => 'ubah@example.com',
         'role' => RoleEnum::Admin->value,
         'password' => '',
@@ -128,6 +135,7 @@ it('allows super admin to update users without changing password when left blank
     $user->refresh();
 
     expect($user->name)->toBe('Nama Diperbarui');
+    expect($user->username)->toBe('nama_diperbarui');
     expect($user->email)->toBe('ubah@example.com');
     expect($user->role)->toBe(RoleEnum::Admin->value);
     expect($user->getAuthPassword())->toBe($originalHash);

@@ -27,6 +27,7 @@ class StoreUserRequest extends FormRequest {
 
         return [
             'name' => ['required', 'string', 'max:255'],
+            'username' => ['required', 'string', 'max:255', 'alpha_dash', Rule::unique(User::class)],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],
             'role' => ['required', 'string', Rule::in($allowedRoles)],
             'password' => ['required', 'confirmed', Password::default()],
@@ -39,6 +40,7 @@ class StoreUserRequest extends FormRequest {
     public function attributes(): array {
         return [
             'name' => 'nama',
+            'username' => 'username',
             'email' => 'email',
             'role' => 'peran',
             'password' => 'kata sandi',

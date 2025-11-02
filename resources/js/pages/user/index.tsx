@@ -70,6 +70,22 @@ export default function UserIndex({ users, filters = null, sort = null, filtered
                 filter: { type: 'text', placeholder: 'Cari berdasarkan nama…' },
             },
             {
+                id: 'username',
+                accessorKey: 'username',
+                header: 'Username',
+                cell: ({ getValue }) => {
+                    const value = getValue();
+                    if (value === null || value === undefined) {
+                        return '—';
+                    }
+
+                    return String(value);
+                },
+                enableSorting: true,
+                enableFiltering: true,
+                filter: { type: 'text', placeholder: 'Cari berdasarkan username…' },
+            },
+            {
                 id: 'email',
                 accessorKey: 'email',
                 header: 'Email',

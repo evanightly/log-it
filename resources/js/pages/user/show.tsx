@@ -38,6 +38,10 @@ export default function UserShow({ record, roleLabels }: UserShowProps) {
                             <p className='text-base text-foreground'>{record.email ?? fallback}</p>
                         </div>
                         <div>
+                            <p className='font-medium text-muted-foreground'>Username</p>
+                            <p className='text-base text-foreground'>{record.username ?? fallback}</p>
+                        </div>
+                        <div>
                             <p className='font-medium text-muted-foreground'>Peran</p>
                             <p className='text-base text-foreground'>{roleLabel}</p>
                         </div>

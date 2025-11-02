@@ -5,8 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { Form, Head } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
-import { useMemo } from 'react';
+import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 type RoleOption = {
     value: string;
@@ -22,6 +22,8 @@ interface UserEditProps {
 
 export default function UserEdit({ record, roles }: UserEditProps) {
     const roleValue = useMemo(() => record.role ?? roles[0]?.value ?? '', [record.role, roles]);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false);
 
     const normalizeFieldValue = (value: unknown): string => {
         if (value === null || value === undefined) {
@@ -63,6 +65,18 @@ export default function UserEdit({ record, roles }: UserEditProps) {
                                 <InputError message={errors.name} />
                             </div>
                             <div className='grid gap-2'>
+                                <Label htmlFor='username'>Username</Label>
+                                <Input
+                                    id='username'
+                                    name='username'
+                                    type='text'
+                                    defaultValue={normalizeFieldValue(record.username)}
+                                    required
+                                    autoComplete='username'
+                                />
+                                <InputError message={errors.username} />
+                            </div>
+                            <div className='grid gap-2'>
                                 <Label htmlFor='email'>Email</Label>
                                 <Input
                                     id='email'
@@ -93,25 +107,51 @@ export default function UserEdit({ record, roles }: UserEditProps) {
                             </div>
                             <div className='grid gap-2'>
                                 <Label htmlFor='password'>Kata Sandi</Label>
-                                <Input
-                                    id='password'
-                                    name='password'
-                                    type='password'
-                                    autoComplete='new-password'
-                                    placeholder='Biarkan kosong jika tidak berubah'
-                                />
+                                <div className='relative'>
+                                    <Input
+                                        id='password'
+                                        name='password'
+                                        type={showPassword ? 'text' : 'password'}
+                                        autoComplete='new-password'
+                                        placeholder='Biarkan kosong jika tidak berubah'
+                                        className='pr-10'
+                                    />
+                                    <button
+                                        type='button'
+                                        onClick={() => setShowPassword((prev) => !prev)}
+                                        className='absolute inset-y-0 right-2 inline-flex items-center justify-center rounded-md p-1 text-muted-foreground transition hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none'
+                                        aria-pressed={showPassword}
+                                        aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                                    >
+                                        {showPassword ? <EyeOff className='h-4 w-4' /> : <Eye className='h-4 w-4' />}
+                                    </button>
+                                </div>
                                 <span className='text-xs text-muted-foreground'>Biarkan kosong jika tidak ingin mengubah kata sandi.</span>
                                 <InputError message={errors.password} />
                             </div>
                             <div className='grid gap-2'>
                                 <Label htmlFor='password_confirmation'>Konfirmasi Kata Sandi</Label>
-                                <Input
-                                    id='password_confirmation'
-                                    name='password_confirmation'
-                                    type='password'
-                                    autoComplete='new-password'
-                                    placeholder='Ulangi kata sandi baru'
-                                />
+                                <div className='relative'>
+                                    <Input
+                                        id='password_confirmation'
+                                        name='password_confirmation'
+                                        type={showPasswordConfirmation ? 'text' : 'password'}
+                                        autoComplete='new-password'
+                                        placeholder='Ulangi kata sandi baru'
+                                        className='pr-10'
+                                    />
+                                    <button
+                                        type='button'
+                                        onClick={() => setShowPasswordConfirmation((prev) => !prev)}
+                                        className='absolute inset-y-0 right-2 inline-flex items-center justify-center rounded-md p-1 text-muted-foreground transition hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none'
+                                        aria-pressed={showPasswordConfirmation}
+                                        aria-label={
+                                            showPasswordConfirmation ? 'Sembunyikan konfirmasi kata sandi' : 'Tampilkan konfirmasi kata sandi'
+                                        }
+                                    >
+                                        {showPasswordConfirmation ? <EyeOff className='h-4 w-4' /> : <Eye className='h-4 w-4' />}
+                                    </button>
+                                </div>
                                 <InputError message={errors.password_confirmation} />
                             </div>
                         </div>
