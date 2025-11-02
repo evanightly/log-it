@@ -8,13 +8,26 @@
         <script>
             (function() {
                 const appearance = '{{ $appearance ?? "system" }}';
+                const storedTheme = localStorage.getItem('theme');
 
-                if (appearance === 'system') {
-                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                // Priority: localStorage > server appearance > system preference
+                let isDark = false;
 
-                    if (prefersDark) {
-                        document.documentElement.classList.add('dark');
-                    }
+                if (storedTheme === 'dark') {
+                    isDark = true;
+                } else if (storedTheme === 'light') {
+                    isDark = false;
+                } else if (appearance === 'dark') {
+                    isDark = true;
+                } else if (appearance === 'light') {
+                    isDark = false;
+                } else {
+                    // Default to system preference
+                    isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                }
+
+                if (isDark) {
+                    document.documentElement.classList.add('dark');
                 }
             })();
         </script>
@@ -22,11 +35,11 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: oklch(1 0 0);
+                background-color: oklch(0.98 0.008 240);
             }
 
             html.dark {
-                background-color: oklch(0.145 0 0);
+                background-color: oklch(0.18 0.015 240);
             }
         </style>
 

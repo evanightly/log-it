@@ -19,15 +19,23 @@ interface LoginProps {
 
 export default function Login({ status, canResetPassword, canRegister }: LoginProps) {
     return (
-        <AuthLayout title='Log in to your account' description='Enter your email or username and password below to log in'>
+        <AuthLayout title='Welcome Back' description='Sign in to your account to continue'>
             <Head title='Log in' />
+
+            {status && (
+                <div className='mb-4 rounded-lg bg-green-50 px-4 py-3 text-center text-sm font-medium text-green-700 dark:bg-green-900/20 dark:text-green-400'>
+                    {status}
+                </div>
+            )}
 
             <Form {...store.form()} resetOnSuccess={['password']} className='flex flex-col gap-6'>
                 {({ processing, errors }) => (
                     <>
-                        <div className='grid gap-6'>
+                        <div className='grid gap-5'>
                             <div className='grid gap-2'>
-                                <Label htmlFor='login'>Email or username</Label>
+                                <Label htmlFor='login' className='font-medium'>
+                                    Email or username
+                                </Label>
                                 <Input
                                     id='login'
                                     type='text'
@@ -37,15 +45,18 @@ export default function Login({ status, canResetPassword, canRegister }: LoginPr
                                     tabIndex={1}
                                     autoComplete='username'
                                     placeholder='email@example.com or username'
+                                    className='h-11'
                                 />
                                 <InputError message={errors.login} />
                             </div>
 
                             <div className='grid gap-2'>
-                                <div className='flex items-center'>
-                                    <Label htmlFor='password'>Password</Label>
+                                <div className='flex items-center justify-between'>
+                                    <Label htmlFor='password' className='font-medium'>
+                                        Password
+                                    </Label>
                                     {canResetPassword && (
-                                        <TextLink href={request()} className='ml-auto text-sm' tabIndex={5}>
+                                        <TextLink href={request()} className='text-sm font-medium text-primary hover:text-primary/80' tabIndex={7}>
                                             Forgot password?
                                         </TextLink>
                                     )}
@@ -57,35 +68,58 @@ export default function Login({ status, canResetPassword, canRegister }: LoginPr
                                     required
                                     tabIndex={2}
                                     autoComplete='current-password'
-                                    placeholder='Password'
+                                    placeholder='Enter your password'
+                                    className='h-11'
                                 />
                                 <InputError message={errors.password} />
                             </div>
 
                             <div className='flex items-center space-x-3'>
                                 <Checkbox id='remember' name='remember' tabIndex={3} />
-                                <Label htmlFor='remember'>Remember me</Label>
+                                <Label htmlFor='remember' className='cursor-pointer text-sm font-medium'>
+                                    Remember me for 30 days
+                                </Label>
                             </div>
 
-                            <Button type='submit' className='mt-4 w-full' tabIndex={4} disabled={processing} data-test='login-button'>
+                            <Button
+                                type='button'
+                                variant='outline'
+                                className='mt-2 h-11 w-full border-2 text-base font-semibold transition-all hover:border-primary hover:bg-primary/5'
+                                tabIndex={4}
+                                asChild
+                            >
+                                <a
+                                    href='https://drive.google.com/drive/u/7/folders/1h8QsYe_XF1MNRsJQeEp7wIC26cMxUAJX'
+                                    target='_blank'
+                                    rel='noopener noreferrer'
+                                >
+                                    Lihat Laporan
+                                </a>
+                            </Button>
+
+                            <Button
+                                type='submit'
+                                className='h-11 w-full text-base font-semibold shadow-lg shadow-primary/20 transition-all hover:shadow-xl hover:shadow-primary/30'
+                                tabIndex={5}
+                                disabled={processing}
+                                data-test='login-button'
+                            >
                                 {processing && <Spinner />}
-                                Log in
+                                Sign In
                             </Button>
                         </div>
 
                         {canRegister && (
-                            <div className='text-center text-sm text-muted-foreground'>
-                                Don't have an account?{' '}
-                                <TextLink href={register()} tabIndex={5}>
-                                    Sign up
+                            <div className='text-center text-sm'>
+                                <span className='text-muted-foreground'>Don't have an account? </span>
+                                <TextLink href={register()} className='font-semibold text-primary hover:text-primary/80' tabIndex={6}>
+                                    Create Account
                                 </TextLink>
                             </div>
                         )}
                     </>
                 )}
             </Form>
-
-            {status && <div className='mb-4 text-center text-sm font-medium text-green-600'>{status}</div>}
         </AuthLayout>
     );
 }

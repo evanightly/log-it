@@ -9,6 +9,15 @@ interface AnimatedThemeTogglerProps
   duration?: number
 }
 
+const setCookie = (name: string, value: string, days = 365) => {
+  if (typeof document === 'undefined') {
+    return
+  }
+
+  const maxAge = days * 24 * 60 * 60
+  document.cookie = `${name}=${value};path=/;max-age=${maxAge};SameSite=Lax`
+}
+
 export const AnimatedThemeToggler = ({
   className,
   duration = 400,
@@ -38,10 +47,15 @@ export const AnimatedThemeToggler = ({
 
     await document.startViewTransition(() => {
       flushSync(() => {
-        const newTheme = !isDark
-        setIsDark(newTheme)
+        const newTheme = !isDark ? "dark" : "light"
+        setIsDark(!isDark)
         document.documentElement.classList.toggle("dark")
-        localStorage.setItem("theme", newTheme ? "dark" : "light")
+        document.documentElement.style.colorScheme = newTheme
+        
+        // Store in both localStorage and cookie for persistence
+        localStorage.setItem("theme", newTheme)
+        localStorage.setItem("appearance", newTheme)
+        setCookie("appearance", newTheme)
       })
     }).ready
 
