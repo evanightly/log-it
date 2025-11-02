@@ -28,8 +28,6 @@ type FormData = {
     shift_id: string;
     work_details: string[];
     evidences: File[];
-    digital_photos: File[];
-    media_social_photos: File[];
 };
 
 export default function LogbookCreate({ workLocations, defaultDate, technician, maxAttachmentSizeMb }: LogbookCreateProps) {
@@ -40,9 +38,9 @@ export default function LogbookCreate({ workLocations, defaultDate, technician, 
         shift_id: '',
         work_details: [''],
         evidences: [],
-        digital_photos: [],
-        media_social_photos: [],
     });
+
+    const errorBag = errors as Record<string, string | undefined>;
 
     const activeShifts = useMemo(() => {
         const selectedId = Number.parseInt(data.work_location_id, 10);
@@ -58,20 +56,7 @@ export default function LogbookCreate({ workLocations, defaultDate, technician, 
 
     const detailErrorMessages = (index: number): string | undefined => {
         const fieldKey = `work_details.${index}`;
-        return errors[fieldKey];
-    };
-
-    const aggregateAttachmentErrors = (field: 'evidences' | 'digital_photos' | 'media_social_photos'): string | undefined => {
-        const specific = errors[field];
-        if (specific) {
-            return specific;
-        }
-
-        const prefixed = Object.entries(errors)
-            .filter(([key]) => key.startsWith(`${field}.`))
-            .map(([, message]) => message);
-
-        return prefixed.at(0);
+        return errorBag[fieldKey];
     };
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -114,8 +99,8 @@ export default function LogbookCreate({ workLocations, defaultDate, technician, 
         setData('shift_id', value);
     };
 
-    const handleFileChange = (field: 'evidences' | 'digital_photos' | 'media_social_photos', files: FileList | null) => {
-        setData(field, files ? Array.from(files) : []);
+    const handleEvidenceChange = (files: FileList | null) => {
+        setData('evidences', files ? Array.from(files) : []);
     };
 
     const renderFileSummary = (files: File[]) => {
@@ -191,19 +176,6 @@ export default function LogbookCreate({ workLocations, defaultDate, technician, 
                                 <InputError message={errors.shift_id} />
                             </div>
                         </div>
-
-                        <div className='space-y-2'>
-                            <Label htmlFor='additional_notes'>Catatan Tambahan</Label>
-                            <Textarea
-                                id='additional_notes'
-                                name='additional_notes'
-                                rows={4}
-                                value={data.additional_notes}
-                                onChange={(event) => setData('additional_notes', event.target.value)}
-                                placeholder='Tuliskan catatan penting atau informasi tambahan di sini...'
-                            />
-                            <InputError message={errors.additional_notes} />
-                        </div>
                     </CardContent>
                 </Card>
 
@@ -245,6 +217,26 @@ export default function LogbookCreate({ workLocations, defaultDate, technician, 
 
                 <Card>
                     <CardHeader>
+                        <CardTitle>Kendala / Catatan Tambahan</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className='space-y-2'>
+                            <Label htmlFor='additional_notes'>Kendala / Catatan Tambahan</Label>
+                            <Textarea
+                                id='additional_notes'
+                                name='additional_notes'
+                                rows={4}
+                                value={data.additional_notes}
+                                onChange={(event) => setData('additional_notes', event.target.value)}
+                                placeholder='Tuliskan kendala, hambatan, atau catatan tambahan di sini...'
+                            />
+                            <InputError message={errorBag.additional_notes} />
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
                         <CardTitle>Dokumentasi</CardTitle>
                     </CardHeader>
                     <CardContent className='space-y-6'>
@@ -260,44 +252,12 @@ export default function LogbookCreate({ workLocations, defaultDate, technician, 
                                 type='file'
                                 accept='image/*'
                                 multiple
-                                onChange={(event) => handleFileChange('evidences', event.target.files)}
+                                onChange={(event) => handleEvidenceChange(event.target.files)}
                             />
                             <p className='text-sm text-muted-foreground'>
                                 <Upload className='mr-1 inline h-4 w-4' /> {renderFileSummary(data.evidences)}
                             </p>
-                            <InputError message={aggregateAttachmentErrors('evidences')} />
-                        </div>
-
-                        <div className='space-y-2'>
-                            <Label htmlFor='digital_photos'>Foto Digital</Label>
-                            <Input
-                                id='digital_photos'
-                                name='digital_photos'
-                                type='file'
-                                accept='image/*'
-                                multiple
-                                onChange={(event) => handleFileChange('digital_photos', event.target.files)}
-                            />
-                            <p className='text-sm text-muted-foreground'>
-                                <Upload className='mr-1 inline h-4 w-4' /> {renderFileSummary(data.digital_photos)}
-                            </p>
-                            <InputError message={aggregateAttachmentErrors('digital_photos')} />
-                        </div>
-
-                        <div className='space-y-2'>
-                            <Label htmlFor='media_social_photos'>Foto Media Sosial</Label>
-                            <Input
-                                id='media_social_photos'
-                                name='media_social_photos'
-                                type='file'
-                                accept='image/*'
-                                multiple
-                                onChange={(event) => handleFileChange('media_social_photos', event.target.files)}
-                            />
-                            <p className='text-sm text-muted-foreground'>
-                                <Upload className='mr-1 inline h-4 w-4' /> {renderFileSummary(data.media_social_photos)}
-                            </p>
-                            <InputError message={aggregateAttachmentErrors('media_social_photos')} />
+                            <InputError message={errorBag.evidences} />
                         </div>
                     </CardContent>
                 </Card>

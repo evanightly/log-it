@@ -1,6 +1,10 @@
 <laravel-boost-guidelines>
 === foundation rules ===
 
+# Project Status: Development
+
+This means, you are allowed to modify existing laravel schemas, implementing breaking changes without worrying about backward compatibility, etc.
+
 # Laravel Boost Guidelines
 
 The Laravel Boost guidelines are specifically curated by Laravel maintainers for this application. These guidelines should be followed closely to enhance the user's satisfaction building Laravel applications.
@@ -78,7 +82,7 @@ This application is a Laravel application and its main Laravel ecosystems packag
         - when editing logbook, the work details always required, even tho there already has work details, so make it optional when editing logbook if theres already work details or handle it properly, this issue happen when i try to modify its description / "Catatan Tambahan"
         - Also handle the case when managing work details, like adding new work detail, removing work detail, and modifying work detail description
     - Delete field for Digital Photos and Media Social Photos and entire mechanism related to Digital Photos and Media Social Photos (Crucial)
-15. Logbook Upload to Drive New Mechanism 
+15. Logbook Upload to Drive New Mechanism
     Note: This mechanism will use queued job to handle the upload process so the user wont wait too long when creating or updating logbook, and add a live progress indicator (probably using laravel reverb broadcast, use mcp to read the docs about it, like how to integrate it, how to use it with laravel 12 useEcho) to show the upload file progress so the user know the upload process is ongoing. Heres the new mechanism:
     - Remove google docs generation
     - Evidence images will be uploaded to google drive folder:
@@ -105,10 +109,6 @@ This application is a Laravel application and its main Laravel ecosystems packag
             - If the file already exist, just replace the file with the new one (thats why we need to use queued job, so there will be no race condition when multiple user upload logbook on the same month / creating and updating logbook)
             - The spreadsheet will contain all logbooks from all users on the current month and year
     - The images will be uploaded to their respective subfolder as before
-
-
-
-
 
 ## Dev note
 
@@ -384,7 +384,7 @@ Route::get('/users', function () {
   it('returns all', function () {
   $response = $this->postJson('/api/docs', []);
 
-                                            $response->assertSuccessful();
+                                              $response->assertSuccessful();
 
     });
     </code-snippet>
@@ -522,13 +522,13 @@ defaults
 
 - When listing items, use gap utilities for spacing, don't use margins.
 
-                                          <code-snippet name="Valid Flex Gap Spacing Example" lang="html">
-                                              <div class="flex gap-8">
-                                                  <div>Superior</div>
-                                                  <div>Michigan</div>
-                                                  <div>Erie</div>
-                                              </div>
-                                          </code-snippet>
+                                            <code-snippet name="Valid Flex Gap Spacing Example" lang="html">
+                                                <div class="flex gap-8">
+                                                    <div>Superior</div>
+                                                    <div>Michigan</div>
+                                                    <div>Erie</div>
+                                                </div>
+                                            </code-snippet>
 
 ### Dark Mode
 

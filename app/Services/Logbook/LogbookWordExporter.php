@@ -21,8 +21,6 @@ class LogbookWordExporter {
             'shift',
             'work_details',
             'evidences',
-            'digital_photos',
-            'media_social_photos',
         ]);
 
         $phpWord = new PhpWord;
@@ -60,12 +58,10 @@ class LogbookWordExporter {
         }
 
         $section->addTextBreak(1);
-        $section->addTitle('Catatan Tambahan', 2);
+        $section->addTitle('Kendala / Catatan Tambahan', 2);
         $section->addText($logbook->additional_notes ?: '—', []);
 
         $this->addImageSection($section, 'Foto Bukti', $logbook->evidences);
-        $this->addImageSection($section, 'Foto Digital', $logbook->digital_photos);
-        $this->addImageSection($section, 'Foto Media Sosial', $logbook->media_social_photos);
 
         $filePath = tempnam(sys_get_temp_dir(), 'logbook_');
 

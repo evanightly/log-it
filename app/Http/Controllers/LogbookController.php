@@ -9,9 +9,7 @@ use App\Http\Requests\Logbook\StoreLogbookRequest;
 use App\Http\Requests\Logbook\UpdateLogbookRequest;
 use App\Jobs\PublishLogbookToDrive;
 use App\Models\Logbook;
-use App\Models\LogbookDigitalPhoto;
 use App\Models\LogbookEvidence;
-use App\Models\LogbookMediaSocialPhoto;
 use App\Models\Shift;
 use App\Models\WorkLocation;
 use App\QueryFilters\DateRangeFilter;
@@ -101,8 +99,6 @@ class LogbookController extends BaseResourceController {
             'shift',
             'work_details',
             'evidences',
-            'digital_photos',
-            'media_social_photos',
         ]);
 
         return Inertia::render('logbook/show', [
@@ -117,8 +113,6 @@ class LogbookController extends BaseResourceController {
             'shift',
             'work_details',
             'evidences',
-            'digital_photos',
-            'media_social_photos',
         ]);
 
         $workLocations = WorkLocation::query()
@@ -166,9 +160,7 @@ class LogbookController extends BaseResourceController {
                 collect($workDetails)->map(fn (string $description) => ['description' => $description])->all()
             );
 
-            $this->storeAttachments($logbook, $validated['evidences'] ?? null, 'evidences');
-            $this->storeAttachments($logbook, $validated['digital_photos'] ?? null, 'digital_photos');
-            $this->storeAttachments($logbook, $validated['media_social_photos'] ?? null, 'media_social_photos');
+            $this->storeEvidenceAttachments($logbook, $validated['evidences'] ?? null);
 
             return $logbook;
         });
@@ -184,7 +176,25 @@ class LogbookController extends BaseResourceController {
 
     public function update(UpdateLogbookRequest $request, Logbook $logbook): RedirectResponse {
         $validated = $request->validated();
-        $workDetails = $this->sanitizeWorkDetails($validated['work_details'] ?? []);
+
+        $hasWorkDetails = array_key_exists('work_details', $validated);
+
+        $requestedWorkDetails = $hasWorkDetails
+            ? ($validated['work_details'] ?? [])
+            : null;
+
+        $workDetails = $this->sanitizeWorkDetails($requestedWorkDetails);
+
+        if (empty($workDetails) && !$hasWorkDetails) {
+            $existingDetails = $logbook->work_details()
+                ->pluck('description')
+                ->map(fn (?string $description) => is_string($description) ? trim($description) : '')
+                ->filter(fn (string $description) => $description !== '')
+                ->values()
+                ->all();
+
+            $workDetails = $existingDetails;
+        }
 
         if (empty($workDetails)) {
             throw ValidationException::withMessages([
@@ -192,15 +202,34 @@ class LogbookController extends BaseResourceController {
             ]);
         }
 
-        $shiftId = $validated['shift_id'] ?? null;
-        $workLocationId = (int) $validated['work_location_id'];
+        $date = array_key_exists('date', $validated)
+            ? $validated['date']
+            : $logbook->date?->format('Y-m-d');
+
+        if ($date === null) {
+            throw ValidationException::withMessages([
+                'date' => 'Tanggal logbook tidak valid.',
+            ]);
+        }
+
+        $workLocationId = array_key_exists('work_location_id', $validated)
+            ? (int) $validated['work_location_id']
+            : (int) $logbook->work_location_id;
+
+        $shiftId = array_key_exists('shift_id', $validated)
+            ? ($validated['shift_id'] ?? null)
+            : ($logbook->shift_id !== null ? (int) $logbook->shift_id : null);
 
         $this->assertShiftMatchesLocation($shiftId, $workLocationId);
 
-        DB::transaction(function () use ($logbook, $validated, $workDetails, $shiftId, $workLocationId) {
+        $additionalNotes = array_key_exists('additional_notes', $validated)
+            ? ($validated['additional_notes'] ?? null)
+            : $logbook->additional_notes;
+
+        DB::transaction(function () use ($logbook, $validated, $workDetails, $shiftId, $workLocationId, $date, $additionalNotes) {
             $logbook->update([
-                'date' => $validated['date'],
-                'additional_notes' => $validated['additional_notes'] ?? null,
+                'date' => $date,
+                'additional_notes' => $additionalNotes,
                 'work_location_id' => $workLocationId,
                 'shift_id' => $shiftId,
             ]);
@@ -210,9 +239,7 @@ class LogbookController extends BaseResourceController {
                 collect($workDetails)->map(fn (string $description) => ['description' => $description])->all()
             );
 
-            $this->storeAttachments($logbook, $validated['evidences'] ?? null, 'evidences');
-            $this->storeAttachments($logbook, $validated['digital_photos'] ?? null, 'digital_photos');
-            $this->storeAttachments($logbook, $validated['media_social_photos'] ?? null, 'media_social_photos');
+            $this->storeEvidenceAttachments($logbook, $validated['evidences'] ?? null);
         });
 
         if (config('logbook.drive.enabled')) {
@@ -226,9 +253,9 @@ class LogbookController extends BaseResourceController {
 
     public function destroy(Logbook $logbook): RedirectResponse {
         DB::transaction(function () use ($logbook) {
-            $logbook->load(['work_details', 'evidences', 'digital_photos', 'media_social_photos']);
+            $logbook->load(['work_details', 'evidences']);
 
-            $this->purgeAttachments($logbook);
+            $this->purgeEvidenceAttachments($logbook);
 
             $logbook->work_details()->delete();
 
@@ -237,7 +264,7 @@ class LogbookController extends BaseResourceController {
 
         return redirect()
             ->route('logbooks.index')
-            ->with('flash.success', 'Logbook serta seluruh lampiran berhasil dihapus.');
+            ->with('flash.success', 'Logbook serta seluruh bukti kegiatan berhasil dihapus.');
     }
 
     public function bulkDelete(Request $request): JsonResponse {
@@ -273,7 +300,7 @@ class LogbookController extends BaseResourceController {
     /**
      * @param  array<int, UploadedFile>|UploadedFile|null  $files
      */
-    private function storeAttachments(Logbook $logbook, array|UploadedFile|null $files, string $group): void {
+    private function storeEvidenceAttachments(Logbook $logbook, array|UploadedFile|null $files): void {
         if ($files instanceof UploadedFile) {
             $files = [$files];
         }
@@ -285,26 +312,14 @@ class LogbookController extends BaseResourceController {
         $disk = config('logbook.attachments_disk', 'public');
         $root = trim((string) config('logbook.attachments_root', 'logbooks'), '/');
 
-        $folder = match ($group) {
-            'digital_photos' => 'digital_photos',
-            'media_social_photos' => 'media_social_photos',
-            default => 'evidences',
-        };
-
-        $modelClass = match ($group) {
-            'digital_photos' => LogbookDigitalPhoto::class,
-            'media_social_photos' => LogbookMediaSocialPhoto::class,
-            default => LogbookEvidence::class,
-        };
-
         foreach ($files as $file) {
             if (!$file instanceof UploadedFile) {
                 continue;
             }
 
-            $path = $file->store(sprintf('%s/%s/%s', $root, $logbook->getKey(), $folder), $disk);
+            $path = $file->store(sprintf('%s/%s/%s', $root, $logbook->getKey(), 'evidences'), $disk);
 
-            $modelClass::query()->create([
+            LogbookEvidence::query()->create([
                 'logbook_id' => $logbook->getKey(),
                 'filepath' => $path,
             ]);
@@ -328,7 +343,7 @@ class LogbookController extends BaseResourceController {
         }
     }
 
-    private function purgeAttachments(Logbook $logbook): void {
+    private function purgeEvidenceAttachments(Logbook $logbook): void {
         $disk = config('logbook.attachments_disk', 'public');
         $root = trim((string) config('logbook.attachments_root', 'logbooks'), '/');
         $directory = $root !== ''
@@ -337,13 +352,7 @@ class LogbookController extends BaseResourceController {
 
         $filesystem = Storage::disk($disk);
 
-        $allAttachments = collect([
-            $logbook->evidences,
-            $logbook->digital_photos,
-            $logbook->media_social_photos,
-        ])->flatten();
-
-        $paths = $allAttachments
+        $paths = $logbook->evidences
             ->map(static fn ($attachment) => $attachment?->filepath)
             ->filter()
             ->values();
@@ -353,8 +362,6 @@ class LogbookController extends BaseResourceController {
         }
 
         $logbook->evidences()->delete();
-        $logbook->digital_photos()->delete();
-        $logbook->media_social_photos()->delete();
 
         if ($directory !== '' && $filesystem->exists($directory)) {
             $filesystem->deleteDirectory($directory);

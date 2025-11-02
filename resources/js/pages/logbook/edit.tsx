@@ -32,11 +32,9 @@ type FormData = {
     date: string;
     additional_notes: string;
     work_location_id: string;
-    shift_id: string;
+    shift_id: string | null;
     work_details: string[];
     evidences: File[];
-    digital_photos: File[];
-    media_social_photos: File[];
 };
 
 const formatIsoDateForInput = (value: string | null | undefined): string => {
@@ -71,8 +69,6 @@ export default function LogbookEdit({ record, workLocations, maxAttachmentSizeMb
     const relatedCollections = record as unknown as {
         work_details?: Array<{ id?: number | null; description?: string | null }>;
         evidences?: AttachmentRecord[];
-        digital_photos?: AttachmentRecord[];
-        media_social_photos?: AttachmentRecord[];
         technician?: { name?: string | null };
         work_location?: { id?: number | string | null; name?: string | null };
         shift?: { id?: number | string | null; name?: string | null; time_range_label?: string | null };
@@ -88,7 +84,7 @@ export default function LogbookEdit({ record, workLocations, maxAttachmentSizeMb
     const initialWorkDetails = sanitizedWorkDetails.length > 0 ? sanitizedWorkDetails : [''];
 
     const initialWorkLocationId = relatedCollections.work_location?.id != null ? String(relatedCollections.work_location.id) : '';
-    const initialShiftId = relatedCollections.shift?.id != null ? String(relatedCollections.shift.id) : '';
+    const initialShiftId = relatedCollections.shift?.id != null ? String(relatedCollections.shift.id) : null;
 
     const { data, setData, put, processing, errors, progress } = useForm<FormData>({
         date: formatIsoDateForInput(record.date ?? null),
@@ -97,8 +93,6 @@ export default function LogbookEdit({ record, workLocations, maxAttachmentSizeMb
         shift_id: initialShiftId,
         work_details: initialWorkDetails,
         evidences: [],
-        digital_photos: [],
-        media_social_photos: [],
     });
 
     const errorBag = errors as Record<string, string | undefined>;
@@ -123,7 +117,7 @@ export default function LogbookEdit({ record, workLocations, maxAttachmentSizeMb
         const isValid = activeShifts.some((shift) => String(shift.id) === data.shift_id);
 
         if (!isValid) {
-            setData('shift_id', '');
+            setData('shift_id', null);
         }
     }, [activeShifts, data.shift_id, setData]);
 
@@ -131,12 +125,12 @@ export default function LogbookEdit({ record, workLocations, maxAttachmentSizeMb
         return errorBag[`work_details.${index}`];
     };
 
-    const aggregateAttachmentErrors = (field: 'evidences' | 'digital_photos' | 'media_social_photos'): string | undefined => {
-        if (errorBag[field]) {
-            return errorBag[field];
+    const evaluateEvidenceError = (): string | undefined => {
+        if (errorBag.evidences) {
+            return errorBag.evidences;
         }
 
-        const prefix = `${field}.`;
+        const prefix = 'evidences.';
         const found = Object.entries(errorBag).find(([key]) => key.startsWith(prefix));
 
         return found?.[1];
@@ -175,15 +169,15 @@ export default function LogbookEdit({ record, workLocations, maxAttachmentSizeMb
 
     const handleWorkLocationChange = (value: string) => {
         setData('work_location_id', value);
-        setData('shift_id', '');
+        setData('shift_id', null);
     };
 
     const handleShiftChange = (value: string) => {
-        setData('shift_id', value);
+        setData('shift_id', value === '' ? null : value);
     };
 
-    const handleFileChange = (field: 'evidences' | 'digital_photos' | 'media_social_photos', files: FileList | null) => {
-        setData(field, files ? Array.from(files) : []);
+    const handleEvidenceChange = (files: FileList | null) => {
+        setData('evidences', files ? Array.from(files) : []);
     };
 
     const renderFileSummary = (files: File[]) => {
@@ -196,10 +190,6 @@ export default function LogbookEdit({ record, workLocations, maxAttachmentSizeMb
 
     const technicianName = relatedCollections.technician?.name ?? '—';
     const existingEvidences = Array.isArray(relatedCollections.evidences) ? (relatedCollections.evidences as AttachmentRecord[]) : [];
-    const existingDigitalPhotos = Array.isArray(relatedCollections.digital_photos) ? (relatedCollections.digital_photos as AttachmentRecord[]) : [];
-    const existingMediaSocialPhotos = Array.isArray(relatedCollections.media_social_photos)
-        ? (relatedCollections.media_social_photos as AttachmentRecord[])
-        : [];
 
     return (
         <AppLayout>
@@ -218,7 +208,13 @@ export default function LogbookEdit({ record, workLocations, maxAttachmentSizeMb
                         <div className='grid gap-4 md:grid-cols-2'>
                             <div className='space-y-2'>
                                 <Label htmlFor='date'>Tanggal</Label>
-                                <Input id='date' name='date' type='date' value={data.date} readOnly disabled className='bg-muted' />
+                                <Input
+                                    id='date'
+                                    name='date'
+                                    type='date'
+                                    value={data.date}
+                                    onChange={(event) => setData('date', event.target.value)}
+                                />
                                 <InputError message={errors.date} />
                             </div>
 
@@ -248,7 +244,7 @@ export default function LogbookEdit({ record, workLocations, maxAttachmentSizeMb
 
                             <div className='space-y-2'>
                                 <Label htmlFor='shift_id'>Shift</Label>
-                                <Select value={data.shift_id} onValueChange={handleShiftChange} disabled={activeShifts.length === 0}>
+                                <Select value={data.shift_id ?? ''} onValueChange={handleShiftChange} disabled={activeShifts.length === 0}>
                                     <SelectTrigger id='shift_id'>
                                         <SelectValue placeholder={activeShifts.length > 0 ? 'Pilih shift' : 'Tidak ada shift tersedia'} />
                                     </SelectTrigger>
@@ -263,19 +259,6 @@ export default function LogbookEdit({ record, workLocations, maxAttachmentSizeMb
                                 </Select>
                                 <InputError message={errors.shift_id} />
                             </div>
-                        </div>
-
-                        <div className='space-y-2'>
-                            <Label htmlFor='additional_notes'>Catatan Tambahan</Label>
-                            <Textarea
-                                id='additional_notes'
-                                name='additional_notes'
-                                rows={4}
-                                value={data.additional_notes}
-                                onChange={(event) => setData('additional_notes', event.target.value)}
-                                placeholder='Perbarui catatan penting atau informasi tambahan di sini...'
-                            />
-                            <InputError message={errors.additional_notes} />
                         </div>
                     </CardContent>
                 </Card>
@@ -318,6 +301,26 @@ export default function LogbookEdit({ record, workLocations, maxAttachmentSizeMb
 
                 <Card>
                     <CardHeader>
+                        <CardTitle>Kendala / Catatan Tambahan</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className='space-y-2'>
+                            <Label htmlFor='additional_notes'>Kendala / Catatan Tambahan</Label>
+                            <Textarea
+                                id='additional_notes'
+                                name='additional_notes'
+                                rows={4}
+                                value={data.additional_notes}
+                                onChange={(event) => setData('additional_notes', event.target.value)}
+                                placeholder='Tuliskan kendala, hambatan, atau catatan tambahan di sini...'
+                            />
+                            <InputError message={errorBag.additional_notes} />
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
                         <CardTitle>Dokumentasi</CardTitle>
                     </CardHeader>
                     <CardContent className='space-y-6'>
@@ -331,16 +334,6 @@ export default function LogbookEdit({ record, workLocations, maxAttachmentSizeMb
                             items={existingEvidences}
                             emptyMessage='Belum ada bukti kegiatan yang tersimpan.'
                         />
-                        <ExistingAttachmentList
-                            title='Foto Digital'
-                            items={existingDigitalPhotos}
-                            emptyMessage='Belum ada foto digital yang tersimpan.'
-                        />
-                        <ExistingAttachmentList
-                            title='Foto Media Sosial'
-                            items={existingMediaSocialPhotos}
-                            emptyMessage='Belum ada foto media sosial yang tersimpan.'
-                        />
 
                         <div className='space-y-2'>
                             <Label htmlFor='evidences'>Tambah Bukti Kegiatan</Label>
@@ -350,47 +343,13 @@ export default function LogbookEdit({ record, workLocations, maxAttachmentSizeMb
                                 type='file'
                                 accept='image/*'
                                 multiple
-                                onChange={(event) => handleFileChange('evidences', event.target.files)}
+                                onChange={(event) => handleEvidenceChange(event.target.files)}
                             />
                             <p className='text-sm text-muted-foreground'>
                                 <Upload className='mr-1 inline h-4 w-4' />
                                 {renderFileSummary(data.evidences)}
                             </p>
-                            <InputError message={aggregateAttachmentErrors('evidences')} />
-                        </div>
-
-                        <div className='space-y-2'>
-                            <Label htmlFor='digital_photos'>Tambah Foto Digital</Label>
-                            <Input
-                                id='digital_photos'
-                                name='digital_photos'
-                                type='file'
-                                accept='image/*'
-                                multiple
-                                onChange={(event) => handleFileChange('digital_photos', event.target.files)}
-                            />
-                            <p className='text-sm text-muted-foreground'>
-                                <Upload className='mr-1 inline h-4 w-4' />
-                                {renderFileSummary(data.digital_photos)}
-                            </p>
-                            <InputError message={aggregateAttachmentErrors('digital_photos')} />
-                        </div>
-
-                        <div className='space-y-2'>
-                            <Label htmlFor='media_social_photos'>Tambah Foto Media Sosial</Label>
-                            <Input
-                                id='media_social_photos'
-                                name='media_social_photos'
-                                type='file'
-                                accept='image/*'
-                                multiple
-                                onChange={(event) => handleFileChange('media_social_photos', event.target.files)}
-                            />
-                            <p className='text-sm text-muted-foreground'>
-                                <Upload className='mr-1 inline h-4 w-4' />
-                                {renderFileSummary(data.media_social_photos)}
-                            </p>
-                            <InputError message={aggregateAttachmentErrors('media_social_photos')} />
+                            <InputError message={evaluateEvidenceError()} />
                         </div>
                     </CardContent>
                 </Card>

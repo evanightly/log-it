@@ -32,8 +32,6 @@ class PublishLogbookToDrive implements ShouldQueue {
                 'shift',
                 'work_details',
                 'evidences',
-                'digital_photos',
-                'media_social_photos',
             ])
             ->find($this->logbookId);
 

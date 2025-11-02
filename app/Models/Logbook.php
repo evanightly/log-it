@@ -53,12 +53,4 @@ class Logbook extends Model {
     public function evidences(): HasMany {
         return $this->hasMany(LogbookEvidence::class);
     }
-
-    public function digital_photos(): HasMany {
-        return $this->hasMany(LogbookDigitalPhoto::class);
-    }
-
-    public function media_social_photos(): HasMany {
-        return $this->hasMany(LogbookMediaSocialPhoto::class);
-    }
 }

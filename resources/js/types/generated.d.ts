@@ -33,37 +33,13 @@ declare namespace App.Data.Logbook {
         shift: any;
         work_details: any;
         evidences: any;
-        digital_photos: any;
-        media_social_photos: any;
         drive_folder_id: string | null;
         drive_folder_url: string | null;
         drive_published_at: string | null;
     };
 }
-declare namespace App.Data.LogbookDigitalPhoto {
-    export type LogbookDigitalPhotoData = {
-        id: any | number;
-        filepath: string | null;
-        filename: string | null;
-        url: string | null;
-        created_at: string | null;
-        updated_at: string | null;
-        logbook: any;
-    };
-}
 declare namespace App.Data.LogbookEvidence {
     export type LogbookEvidenceData = {
-        id: any | number;
-        filepath: string | null;
-        filename: string | null;
-        url: string | null;
-        created_at: string | null;
-        updated_at: string | null;
-        logbook: any;
-    };
-}
-declare namespace App.Data.LogbookMediaSocialPhoto {
-    export type LogbookMediaSocialPhotoData = {
         id: any | number;
         filepath: string | null;
         filename: string | null;

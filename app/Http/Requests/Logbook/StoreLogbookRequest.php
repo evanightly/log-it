@@ -34,10 +34,6 @@ class StoreLogbookRequest extends FormRequest {
             'work_details.*' => ['required', 'string', 'max:1000'],
             'evidences' => ['nullable', 'array'],
             'evidences.*' => $fileRules,
-            'digital_photos' => ['nullable', 'array'],
-            'digital_photos.*' => $fileRules,
-            'media_social_photos' => ['nullable', 'array'],
-            'media_social_photos.*' => $fileRules,
         ];
     }
 
@@ -52,8 +48,6 @@ class StoreLogbookRequest extends FormRequest {
             'work_details.*.required' => 'Detail pekerjaan tidak boleh kosong.',
             'work_details.*.max' => 'Detail pekerjaan maksimal 1000 karakter.',
             'evidences.*.max' => (string) sprintf('Ukuran berkas maksimal %d MB per file.', $maxSizeMb),
-            'digital_photos.*.max' => (string) sprintf('Ukuran berkas maksimal %d MB per file.', $maxSizeMb),
-            'media_social_photos.*.max' => (string) sprintf('Ukuran berkas maksimal %d MB per file.', $maxSizeMb),
         ];
     }
 }

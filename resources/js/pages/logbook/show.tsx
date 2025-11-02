@@ -15,8 +15,6 @@ export default function LogbookShow({ record }: LogbookShowProps) {
     const relatedCollections = record as unknown as {
         work_details?: App.Data.LogbookWorkDetail.LogbookWorkDetailData[];
         evidences?: App.Data.LogbookEvidence.LogbookEvidenceData[];
-        digital_photos?: App.Data.LogbookDigitalPhoto.LogbookDigitalPhotoData[];
-        media_social_photos?: App.Data.LogbookMediaSocialPhoto.LogbookMediaSocialPhotoData[];
         technician?: { name?: string | null };
         work_location?: { name?: string | null };
         shift?: { name?: string | null; time_range_label?: string | null };
@@ -25,10 +23,6 @@ export default function LogbookShow({ record }: LogbookShowProps) {
     const workDetails = Array.isArray(relatedCollections.work_details) ? (relatedCollections.work_details ?? []) : [];
 
     const evidences = Array.isArray(relatedCollections.evidences) ? (relatedCollections.evidences ?? []) : [];
-
-    const digitalPhotos = Array.isArray(relatedCollections.digital_photos) ? (relatedCollections.digital_photos ?? []) : [];
-
-    const mediaSocialPhotos = Array.isArray(relatedCollections.media_social_photos) ? (relatedCollections.media_social_photos ?? []) : [];
 
     const formatDate = (value: string | null | undefined): string => {
         if (!value) {
@@ -71,7 +65,7 @@ export default function LogbookShow({ record }: LogbookShowProps) {
                         <InfoRow label='Lokasi Kerja' value={relatedCollections.work_location?.name ?? '—'} />
                         <InfoRow label='Shift' value={relatedCollections.shift?.name ?? '—'} />
                         <InfoRow label='Rentang Waktu' value={relatedCollections.shift?.time_range_label ?? '—'} />
-                        <InfoRow label='Catatan Tambahan' value={record.additional_notes ?? '—'} className='md:col-span-2' />
+                        <InfoRow label='Kendala / Catatan Tambahan' value={record.additional_notes ?? '—'} className='md:col-span-2' />
                     </CardContent>
                 </Card>
 
@@ -96,8 +90,6 @@ export default function LogbookShow({ record }: LogbookShowProps) {
                     </CardHeader>
                     <CardContent className='space-y-6'>
                         <AttachmentSection title='Bukti Kegiatan' items={evidences} emptyMessage='Belum ada bukti kegiatan.' />
-                        <AttachmentSection title='Foto Digital' items={digitalPhotos} emptyMessage='Belum ada foto digital.' />
-                        <AttachmentSection title='Foto Media Sosial' items={mediaSocialPhotos} emptyMessage='Belum ada foto media sosial.' />
                     </CardContent>
                 </Card>
 

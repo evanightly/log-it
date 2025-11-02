@@ -3,9 +3,7 @@
 namespace App\Services\Logbook;
 
 use App\Models\Logbook;
-use App\Models\LogbookDigitalPhoto;
 use App\Models\LogbookEvidence;
-use App\Models\LogbookMediaSocialPhoto;
 use App\Services\GoogleDrive\DriveClient;
 use Google\Service\Drive\DriveFile;
 use Illuminate\Filesystem\FilesystemAdapter;
@@ -32,19 +30,13 @@ class LogbookDrivePublisher {
             'shift',
             'work_details',
             'evidences',
-            'digital_photos',
-            'media_social_photos',
         ]);
 
         $rootFolder = $this->driveClient->ensureRootFolder();
         $folderName = $this->buildFolderName($logbook);
         $logFolder = $this->driveClient->createUniqueChildFolder($rootFolder->getId(), $folderName, true);
 
-        $groupFolders = [
-            'evidences' => $this->driveClient->ensureChildFolder($logFolder->getId(), 'Foto Bukti'),
-            'digital' => $this->driveClient->ensureChildFolder($logFolder->getId(), 'Foto Digital'),
-            'social' => $this->driveClient->ensureChildFolder($logFolder->getId(), 'Foto Sosial Media'),
-        ];
+        $evidenceFolder = $this->driveClient->ensureChildFolder($logFolder->getId(), 'Foto Bukti');
 
         $documentPath = $this->wordExporter->build($logbook);
 
@@ -62,9 +54,7 @@ class LogbookDrivePublisher {
             }
         }
 
-        $this->uploadAttachments($logbook->evidences, $groupFolders['evidences']);
-        $this->uploadAttachments($logbook->digital_photos, $groupFolders['digital']);
-        $this->uploadAttachments($logbook->media_social_photos, $groupFolders['social']);
+        $this->uploadAttachments($logbook->evidences, $evidenceFolder);
 
         $logbook->forceFill([
             'drive_folder_id' => $logFolder->getId(),
@@ -88,7 +78,7 @@ class LogbookDrivePublisher {
     }
 
     /**
-     * @param  iterable<int, LogbookEvidence|LogbookDigitalPhoto|LogbookMediaSocialPhoto>  $attachments
+     * @param  iterable<int, LogbookEvidence>  $attachments
      */
     private function uploadAttachments(iterable $attachments, DriveFile $parentFolder): void {
         $disk = config('logbook.attachments_disk', 'public');

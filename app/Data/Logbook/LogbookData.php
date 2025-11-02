@@ -2,9 +2,7 @@
 
 namespace App\Data\Logbook;
 
-use App\Data\LogbookDigitalPhoto\LogbookDigitalPhotoData;
 use App\Data\LogbookEvidence\LogbookEvidenceData;
-use App\Data\LogbookMediaSocialPhoto\LogbookMediaSocialPhotoData;
 use App\Data\LogbookWorkDetail\LogbookWorkDetailData;
 use App\Data\Shift\ShiftData;
 use App\Data\User\UserData;
@@ -33,10 +31,6 @@ class LogbookData extends Data {
         public array|Optional $work_details,
         #[TypeScriptType('App.Data.LogbookEvidence.LogbookEvidenceData[]')]
         public array|Optional $evidences,
-        #[TypeScriptType('App.Data.LogbookDigitalPhoto.LogbookDigitalPhotoData[]')]
-        public array|Optional $digital_photos,
-        #[TypeScriptType('App.Data.LogbookMediaSocialPhoto.LogbookMediaSocialPhotoData[]')]
-        public array|Optional $media_social_photos,
         public ?string $drive_folder_id,
         public ?string $drive_folder_url,
         public ?string $drive_published_at,
@@ -63,12 +57,6 @@ class LogbookData extends Data {
                 : Optional::create(),
             evidences: $model->relationLoaded('evidences')
                 ? $model->evidences->map(fn ($evidence) => LogbookEvidenceData::fromModel($evidence))->all()
-                : Optional::create(),
-            digital_photos: $model->relationLoaded('digital_photos')
-                ? $model->digital_photos->map(fn ($photo) => LogbookDigitalPhotoData::fromModel($photo))->all()
-                : Optional::create(),
-            media_social_photos: $model->relationLoaded('media_social_photos')
-                ? $model->media_social_photos->map(fn ($photo) => LogbookMediaSocialPhotoData::fromModel($photo))->all()
                 : Optional::create(),
             drive_folder_id: $model->drive_folder_id,
             drive_folder_url: $model->drive_folder_url,

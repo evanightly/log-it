@@ -30,18 +30,14 @@ class UpdateLogbookRequest extends FormRequest {
         }
 
         return [
-            'date' => ['nullable', 'date_format:Y-m-d'],
+            'date' => ['sometimes', 'required', 'date_format:Y-m-d'],
             'additional_notes' => ['nullable', 'string'],
-            'work_location_id' => ['nullable', 'integer', 'exists:work_locations,id'],
-            'shift_id' => ['nullable', 'integer', 'exists:shifts,id'],
-            'work_details' => ['nullable', 'array', 'min:1'],
+            'work_location_id' => ['sometimes', 'required', 'integer', 'exists:work_locations,id'],
+            'shift_id' => ['sometimes', 'nullable', 'integer', 'exists:shifts,id'],
+            'work_details' => ['sometimes', 'array', 'min:1'],
             'work_details.*' => ['nullable', 'string', 'max:1000'],
             'evidences' => ['nullable', 'array'],
             'evidences.*' => $fileRules,
-            'digital_photos' => ['nullable', 'array'],
-            'digital_photos.*' => $fileRules,
-            'media_social_photos' => ['nullable', 'array'],
-            'media_social_photos.*' => $fileRules,
         ];
     }
 
@@ -56,8 +52,6 @@ class UpdateLogbookRequest extends FormRequest {
             'work_details.*.required' => 'Detail pekerjaan tidak boleh kosong.',
             'work_details.*.max' => 'Detail pekerjaan maksimal 1000 karakter.',
             'evidences.*.max' => (string) sprintf('Ukuran berkas maksimal %d MB per file.', $maxSizeMb),
-            'digital_photos.*.max' => (string) sprintf('Ukuran berkas maksimal %d MB per file.', $maxSizeMb),
-            'media_social_photos.*.max' => (string) sprintf('Ukuran berkas maksimal %d MB per file.', $maxSizeMb),
         ];
     }
 }
