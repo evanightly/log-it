@@ -14,7 +14,7 @@ return [
         'oauth_refresh_token' => env('LOGBOOK_DRIVE_OAUTH_REFRESH_TOKEN'),
         'impersonate_user' => env('LOGBOOK_DRIVE_IMPERSONATE'),
         'shared_drive_id' => env('LOGBOOK_DRIVE_SHARED_DRIVE_ID'),
-        'root_folder_name' => env('LOGBOOK_DRIVE_ROOT_FOLDER', 'Logbook_Asset'),
+        'root_folder_name' => env('LOGBOOK_DRIVE_ROOT_FOLDER', 'RRI'),
         'application_name' => env('LOGBOOK_DRIVE_APP_NAME', 'Log-It Logbook Publisher'),
     ],
 ];

@@ -133,6 +133,27 @@ class DriveClient {
         return $folder;
     }
 
+    /**
+     * @param  array<int, string>  $segments
+     */
+    public function ensureFolderPath(array $segments, bool $makePublic = false, ?string $parentId = null): DriveFile {
+        if (count($segments) === 0) {
+            throw new RuntimeException('Cannot ensure an empty Google Drive folder path.');
+        }
+
+        $parent = $parentId ?? $this->ensureRootFolder()->getId();
+        $lastIndex = array_key_last($segments);
+        $folder = null;
+
+        foreach ($segments as $index => $segment) {
+            $isLast = $index === $lastIndex;
+            $folder = $this->ensureChildFolder($parent, $segment, $makePublic || $isLast);
+            $parent = $folder->getId();
+        }
+
+        return $folder;
+    }
+
     public function uploadFile(string $parentId, string $fileName, string $mimeType, string $filePath): DriveFile {
         $file = new DriveFile([
             'name' => $fileName,
@@ -152,6 +173,14 @@ class DriveClient {
             'supportsAllDrives' => true,
             'fields' => 'id,name,webViewLink',
         ]);
+    }
+
+    public function uploadOrReplaceFile(string $parentId, string $fileName, string $mimeType, string $filePath): DriveFile {
+        if ($existing = $this->findChildFileByName($parentId, $fileName)) {
+            $this->deleteFile($existing->getId());
+        }
+
+        return $this->uploadFile($parentId, $fileName, $mimeType, $filePath);
     }
 
     public function setPubliclyReadable(string $itemId): void {
@@ -222,6 +251,40 @@ class DriveClient {
         return $result[0];
     }
 
+    private function findChildFileByName(string $parentId, string $name): ?DriveFile {
+        $escaped = str_replace("'", "\\'", $name);
+
+        $service = $this->client();
+        $config = $this->config();
+
+        $parameters = [
+            'q' => sprintf("mimeType != 'application/vnd.google-apps.folder' and name = '%s' and '%s' in parents and trashed = false", $escaped, $parentId),
+            'supportsAllDrives' => true,
+            'includeItemsFromAllDrives' => true,
+            'fields' => 'files(id,name,webViewLink)',
+            'pageSize' => 1,
+        ];
+
+        if ($sharedDrive = Arr::get($config, 'shared_drive_id')) {
+            $parameters['driveId'] = $sharedDrive;
+            $parameters['corpora'] = 'drive';
+        }
+
+        $result = $service->files->listFiles($parameters)->getFiles();
+
+        if (!$result) {
+            return null;
+        }
+
+        return $result[0];
+    }
+
+    public function deleteFile(string $fileId): void {
+        $this->client()->files->delete($fileId, [
+            'supportsAllDrives' => true,
+        ]);
+    }
+
     private function createFolder(string $parentId, string $name, bool $makePublic = false): DriveFile {
         $file = new DriveFile([
             'name' => $name,
@@ -266,10 +329,9 @@ class DriveClient {
 
     public function sanitiseFolderSegment(string $value): string {
         $sanitised = Str::of($value)
-            ->replaceMatches('/[^\pL\pN\s_-]/u', '')
-            ->trim()
-            ->replaceMatches('/\s+/u', '-');
+            ->replaceMatches('/[^\pL\pN\s-]/u', '')
+            ->squish();
 
-        return (string) ($sanitised->isEmpty() ? 'unknown' : $sanitised);
+        return (string) ($sanitised->isEmpty() ? 'Tanpa Nama' : $sanitised);
     }
 }

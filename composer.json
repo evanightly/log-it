@@ -17,6 +17,7 @@
         "laravel/reverb": "^1.0",
         "laravel/tinker": "^2.10.1",
         "laravel/wayfinder": "^0.1.9",
+        "phpoffice/phpspreadsheet": "^5.2",
         "phpoffice/phpword": "^1.2",
         "spatie/laravel-data": "^4.18",
         "spatie/laravel-query-builder": "^6.3",

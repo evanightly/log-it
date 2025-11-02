@@ -2,6 +2,7 @@ import LogbookController from '@/actions/App/Http/Controllers/LogbookController'
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -129,8 +130,8 @@ export default function LogbookCreate({ workLocations, defaultDate, technician, 
                     <CardContent className='space-y-6'>
                         <div className='grid gap-4 md:grid-cols-2'>
                             <div className='space-y-2'>
-                                <Label htmlFor='date'>Tanggal</Label>
-                                <Input id='date' name='date' type='date' value={data.date} readOnly disabled className='bg-muted' />
+                                <Label htmlFor='date-trigger'>Tanggal</Label>
+                                <DatePicker id='date' name='date' value={data.date} onChange={(next) => setData('date', next)} />
                                 <InputError message={errors.date} />
                             </div>
 
