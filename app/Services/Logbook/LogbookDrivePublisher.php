@@ -178,6 +178,7 @@ class LogbookDrivePublisher {
         $logbooks = Logbook::query()
             ->with(['technician', 'work_location', 'shift', 'work_details'])
             ->whereBetween('date', [$startOfMonth->toDateString(), $endOfMonth->toDateString()])
+            ->orderByRaw('COALESCE(drive_published_at, updated_at, created_at) asc')
             ->orderBy('date')
             ->orderBy('technician_id')
             ->get();
@@ -186,6 +187,7 @@ class LogbookDrivePublisher {
         $sheet = $spreadsheet->getActiveSheet();
 
         $headers = [
+            'Diunggah Pada',
             'Tanggal Logbook',
             'Nama Karyawan',
             'Link Folder Bukti',
@@ -196,28 +198,29 @@ class LogbookDrivePublisher {
         ];
 
         $sheet->fromArray($headers, null, 'A1');
-        $sheet->getStyle('A1:G1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:H1')->getFont()->setBold(true);
 
         $currentRow = 2;
 
         foreach ($logbooks as $item) {
-            $sheet->setCellValue('A' . $currentRow, optional($item->date)->format('d/m/Y'));
-            $sheet->setCellValue('B' . $currentRow, $item->technician->name ?? '—');
+            $sheet->setCellValue('A' . $currentRow, optional($item->drive_published_at)->format('d/m/Y H:i:s') ?? optional($item->created_at)->format('d/m/Y H:i:s'));
+            $sheet->setCellValue('B' . $currentRow, optional($item->date)->format('d/m/Y'));
+            $sheet->setCellValue('C' . $currentRow, $item->technician->name ?? '—');
             $folderUrl = $item->drive_folder_url;
 
             if ($folderUrl) {
-                $sheet->setCellValue('C' . $currentRow, $folderUrl);
-                $sheet->getCell('C' . $currentRow)->getHyperlink()->setUrl($folderUrl)->setTooltip('Buka folder bukti di Google Drive');
-                $sheet->getStyle('C' . $currentRow)->applyFromArray([
+                $sheet->setCellValue('D' . $currentRow, $folderUrl);
+                $sheet->getCell('D' . $currentRow)->getHyperlink()->setUrl($folderUrl)->setTooltip('Buka folder bukti di Google Drive');
+                $sheet->getStyle('D' . $currentRow)->applyFromArray([
                     'font' => [
                         'color' => ['argb' => Color::COLOR_BLUE],
                         'underline' => Font::UNDERLINE_SINGLE,
                     ],
                 ]);
             } else {
-                $sheet->setCellValue('C' . $currentRow, '');
+                $sheet->setCellValue('D' . $currentRow, '');
             }
-            $sheet->setCellValue('D' . $currentRow, $item->work_location->name ?? '—');
+            $sheet->setCellValue('E' . $currentRow, $item->work_location->name ?? '—');
 
             $shiftName = $item->shift?->name;
             $startLabel = optional($item->shift?->start_time)->format('H:i');
@@ -230,7 +233,7 @@ class LogbookDrivePublisher {
                     : $rangeLabel;
             }
 
-            $sheet->setCellValue('E' . $currentRow, $shiftName ?: '—');
+            $sheet->setCellValue('F' . $currentRow, $shiftName ?: '—');
 
             $workDetails = $item->work_details
                 ->map(fn ($detail) => trim((string) $detail->description))
@@ -238,16 +241,17 @@ class LogbookDrivePublisher {
                 ->values()
                 ->all();
 
-            $sheet->setCellValue('F' . $currentRow, implode("\n", $workDetails));
-            $sheet->setCellValue('G' . $currentRow, $item->additional_notes ?? '');
+            $sheet->setCellValue('G' . $currentRow, implode("\n", $workDetails));
+            $sheet->setCellValue('H' . $currentRow, $item->additional_notes ?? '');
 
-            $sheet->getStyle('F' . $currentRow)->getAlignment()->setWrapText(true);
+            $sheet->getStyle('A' . $currentRow)->getAlignment()->setWrapText(true);
             $sheet->getStyle('G' . $currentRow)->getAlignment()->setWrapText(true);
+            $sheet->getStyle('H' . $currentRow)->getAlignment()->setWrapText(true);
 
             $currentRow++;
         }
 
-        foreach (range('A', 'G') as $column) {
+        foreach (range('A', 'H') as $column) {
             $sheet->getColumnDimension($column)->setAutoSize(true);
         }
 
