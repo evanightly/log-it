@@ -83,7 +83,10 @@ This application is a Laravel application and its main Laravel ecosystems packag
         - Also handle the case when managing work details, like adding new work detail, removing work detail, and modifying work detail description
     - Delete field for Digital Photos and Media Social Photos and entire mechanism related to Digital Photos and Media Social Photos (Crucial)
 15. Logbook Upload to Drive New Mechanism
-    Note: This mechanism will use queued job to handle the upload process so the user wont wait too long when creating or updating logbook, and add a live progress indicator (probably using laravel reverb broadcast, use mcp to read the docs about it, like how to integrate it, how to use it with laravel 12 useEcho) to show the upload file progress so the user know the upload process is ongoing. Heres the new mechanism:
+    Note 1: This mechanism will use queued job to handle the upload process so the user wont wait too long when creating or updating logbook, and add a live progress indicator (i've integrated laravel reverb broadcasting, use mcp to read the docs about it, like how to use it with laravel 12 useEcho, define private, public channel) to show the upload file progress so the user know the upload process is ongoing. 
+    Note 2: Create a logger to log any error that happen during the upload process to google drive, so we can debug it later if theres any issue.
+    Note 3: Following reverb broadcasting to show live progress indicator to report google drive progress, i think it would be best if those progress showed in each respective users, so i think it will use private channel, furthermore, those progress will running in queue mode right? so each user has its own queue and their own progresses
+    Heres the new mechanism:
     - Remove google docs generation
     - Evidence images will be uploaded to google drive folder:
         - format: ~/RRI/Bukti Laporan/[Bulan + Tahun]/[Nama Karyawan]/[all evidence images files from logbook that exist for current month and year]
@@ -94,7 +97,7 @@ This application is a Laravel application and its main Laravel ecosystems packag
         - The folder will contain all images from current month and year for the user
         - The folder will be created if it doesnt exist
         - The image insertion will be handled in queued job after the logbook is created or updated
-    - Add report spreadsheet generation using phpspreadsheet
+    - Add report spreadsheet generation using excel format:
         - The spreadsheet will contain:
             - Tanggal Logbook
             - Nama Karyawan
