@@ -104,6 +104,7 @@ Gunakan path absolut pada `LOGBOOK_DRIVE_CREDENTIALS` agar aplikasi bisa memuat 
 | Job gagal dengan pesan "Google credentials file not found" | Periksa path `LOGBOOK_DRIVE_CREDENTIALS` dan izin baca berkas.                                                                  |
 | Folder tidak muncul di Drive                               | Pastikan service account memiliki akses ke folder induk atau Shared Drive, lalu ulangi job (`php artisan queue:retry all`).     |
 | File Word kosong atau gambar tidak masuk                   | Pastikan lampiran tersimpan di disk yang dapat dibaca server (`LOGBOOK_ATTACHMENTS_DISK`) dan ukuran file tidak melebihi batas. |
+| Gagal refresh token OAuth                                  | Ikuti panduan di [`docs/google-drive-refresh-token.md`](./google-drive-refresh-token.md) untuk memperbarui refresh token.       |
 
 ## 9. Keamanan
 
