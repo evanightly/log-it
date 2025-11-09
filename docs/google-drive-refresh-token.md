@@ -13,7 +13,14 @@ These errors usually occur after a Google account password reset, user revokes t
 
 ## Resolution Steps
 
-Follow the steps below to mint a fresh refresh token and update the application configuration.
+Whenever possible, refresh the token from the application UI:
+
+1. Navigate to **Settings → Drive Integration** while signed in as a Super Admin.
+2. Click **Open link** to launch the Google authorization page.
+3. Approve the requested scopes, copy the verification code, and paste it into the form.
+4. Submit the form to store the new refresh token and clear the cache automatically.
+
+If you cannot access the UI (for example, the app is not running), follow the steps below to mint a fresh refresh token from the command line and update the configuration manually.
 
 1. **Run the helper script**
 
