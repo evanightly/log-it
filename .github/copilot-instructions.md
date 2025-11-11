@@ -114,13 +114,13 @@ This application is a Laravel application and its main Laravel ecosystems packag
     - The images will be uploaded to their respective subfolder as before
 16. Revisions:
 - Add file spreadsheet link in logbook database table to store the link to monthly report spreadsheet in google drive (v)
-- [Karyawan] redirect to logbook create after login
-- [Karyawan] delete dashboard menu navigation
-- Tombol lihat laporan dihapus
+- [Karyawan/Employee] redirect to logbook create after login (v)
+- [Karyawan/Employee] delete dashboard menu navigation
+- Tombol lihat laporan dihapus (v)
 - [Navbar] tombol repository + docs dihapus (v)
 - [Admin] navigasi user 403 (v)
 - Filter teknisi di logbook (v)
-- [Karyawan] show logbook for themselves only 
+- [Karyawan/Employee] show logbook for themselves only (v)
 - Add technician column in logbook index page for admin and superadmin (v)
 
 ## Dev note

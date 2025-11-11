@@ -3,6 +3,7 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
+use App\Support\RoleEnum;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -35,6 +36,7 @@ class CreateNewUser implements CreatesNewUsers {
             'username' => Str::lower($input['username']),
             'email' => $input['email'],
             'password' => $input['password'],
+            'role' => RoleEnum::Employee->value,
         ]);
     }
 }

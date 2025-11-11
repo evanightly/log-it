@@ -19,18 +19,23 @@ export function AppSidebar() {
     const getInitials = useInitials();
     const isSuperAdmin = auth.user.role === RoleEnum.SuperAdmin;
     const isAdmin = auth.user.role === RoleEnum.Admin;
-    const mainNavItems: NavItem[] = [
-        {
+    const isEmployee = auth.user.role === RoleEnum.Employee;
+
+    const mainNavItems: NavItem[] = [];
+
+    if (!isEmployee) {
+        mainNavItems.push({
             title: 'Dasbor',
             href: dashboard(),
             icon: LayoutGrid,
-        },
-        {
-            title: 'Logbook',
-            href: LogbookController.index(),
-            icon: BookOpen,
-        },
-    ];
+        });
+    }
+
+    mainNavItems.push({
+        title: 'Logbook',
+        href: LogbookController.index(),
+        icon: BookOpen,
+    });
     if (isSuperAdmin || isAdmin) {
         mainNavItems.push(
             {

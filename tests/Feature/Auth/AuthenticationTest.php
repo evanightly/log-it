@@ -20,7 +20,7 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('logbooks.create', absolute: false));
 });
 
 test('users can authenticate using their username', function () {
@@ -28,6 +28,18 @@ test('users can authenticate using their username', function () {
 
     $response = $this->post(route('login.store'), [
         'login' => $user->username,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticatedAs($user);
+    $response->assertRedirect(route('logbooks.create', absolute: false));
+});
+
+test('non-employee users are redirected to the dashboard', function () {
+    $user = User::factory()->superAdmin()->withoutTwoFactor()->create();
+
+    $response = $this->post(route('login.store'), [
+        'login' => $user->email,
         'password' => 'password',
     ]);
 

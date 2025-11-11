@@ -14,6 +14,7 @@ use App\Models\Shift;
 use App\Models\WorkLocation;
 use App\QueryFilters\DateRangeFilter;
 use App\QueryFilters\MultiColumnSearchFilter;
+use App\Support\RoleEnum;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -26,6 +27,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class LogbookController extends BaseResourceController {
     use AuthorizesRequests;
@@ -52,6 +54,19 @@ class LogbookController extends BaseResourceController {
             DateRangeFilter::make('date'),
             DateRangeFilter::make('updated_at'),
         ];
+    }
+
+    protected function buildIndexQuery(Request $request): QueryBuilder {
+        $query = parent::buildIndexQuery($request);
+
+        $user = $request->user();
+        $role = RoleEnum::tryFrom((string) ($user?->role ?? ''));
+
+        if ($role === RoleEnum::Employee && $user !== null) {
+            $query->where('technician_id', $user->getKey());
+        }
+
+        return $query;
     }
 
     public function index(Request $request): Response|JsonResponse {
