@@ -158,8 +158,8 @@ export function DateRangePicker({
           <span className="truncate">{label}</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align={align} className="p-3">
-        <div className="space-y-3">
+      <PopoverContent align={align} className="p-3  w-full">
+        <div className="space-y-3 w-full">
           <Calendar
             mode="range"
             numberOfMonths={2}
