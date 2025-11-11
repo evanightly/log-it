@@ -1,6 +1,7 @@
 import DriveProgressListener from '@/components/drive-progress-listener';
 import InertiaMessenger from '@/components/inertia-messenger';
-import AppLayoutTemplate from '@/layouts/app/app-header-layout';
+import { useAutoBreadcrumbs } from '@/hooks/use-auto-breadcrumbs';
+import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
 import { type BreadcrumbItem } from '@/types';
 import { type ReactNode } from 'react';
 
@@ -9,10 +10,14 @@ interface AppLayoutProps {
     breadcrumbs?: BreadcrumbItem[];
 }
 
-export default ({ children, breadcrumbs, ...props }: AppLayoutProps) => (
-    <AppLayoutTemplate breadcrumbs={breadcrumbs} {...props}>
-        <InertiaMessenger />
-        <DriveProgressListener />
-        {children}
-    </AppLayoutTemplate>
-);
+export default ({ children, breadcrumbs, ...props }: AppLayoutProps) => {
+    const inferredBreadcrumbs = useAutoBreadcrumbs();
+
+    return (
+        <AppLayoutTemplate breadcrumbs={breadcrumbs ?? inferredBreadcrumbs} {...props}>
+            <InertiaMessenger />
+            <DriveProgressListener />
+            {children}
+        </AppLayoutTemplate>
+    );
+};

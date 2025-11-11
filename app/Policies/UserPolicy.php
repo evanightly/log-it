@@ -10,7 +10,7 @@ class UserPolicy {
     use HandlesAuthorization;
 
     public function before(User $user, string $ability): ?bool {
-        if ($user->role === RoleEnum::SuperAdmin->value) {
+        if ($user->role === RoleEnum::SuperAdmin->value || $user->role === RoleEnum::Admin->value) {
             return true;
         }
 

@@ -112,6 +112,16 @@ This application is a Laravel application and its main Laravel ecosystems packag
             - If the file already exist, just replace the file with the new one (thats why we need to use queued job, so there will be no race condition when multiple user upload logbook on the same month / creating and updating logbook)
             - The spreadsheet will contain all logbooks from all users on the current month and year
     - The images will be uploaded to their respective subfolder as before
+16. Revisions:
+- Add file spreadsheet link in logbook database table to store the link to monthly report spreadsheet in google drive
+- [Karyawan] redirect to logbook create after login
+- [Karyawan] delete dashboard menu navigation
+- Tombol lihat laporan dihapus
+- [Navbar] tombol repository + docs dihapus (v)
+- [Admin] navigasi user 403 (v)
+- Filter teknisi di logbook (v)
+- [Karyawan] show logbook for themselves only 
+- Add technician column in logbook index page for admin and superadmin
 
 ## Dev note
 
