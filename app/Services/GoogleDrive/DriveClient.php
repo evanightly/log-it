@@ -177,10 +177,30 @@ class DriveClient {
 
     public function uploadOrReplaceFile(string $parentId, string $fileName, string $mimeType, string $filePath): DriveFile {
         if ($existing = $this->findChildFileByName($parentId, $fileName)) {
-            $this->deleteFile($existing->getId());
+            return $this->updateFile($existing->getId(), $fileName, $mimeType, $filePath);
         }
 
         return $this->uploadFile($parentId, $fileName, $mimeType, $filePath);
+    }
+
+    public function updateFile(string $fileId, string $fileName, string $mimeType, string $filePath): DriveFile {
+        $file = new DriveFile([
+            'name' => $fileName,
+        ]);
+
+        $content = file_get_contents($filePath);
+
+        if ($content === false) {
+            throw new RuntimeException(sprintf('Unable to read file content for upload [%s].', $filePath));
+        }
+
+        return $this->client()->files->update($fileId, $file, [
+            'data' => $content,
+            'mimeType' => $mimeType,
+            'uploadType' => 'multipart',
+            'supportsAllDrives' => true,
+            'fields' => 'id,name,webViewLink',
+        ]);
     }
 
     public function setPubliclyReadable(string $itemId): void {

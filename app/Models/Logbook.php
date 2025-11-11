@@ -22,6 +22,7 @@ class Logbook extends Model {
         'drive_folder_id',
         'drive_folder_url',
         'drive_published_at',
+        'drive_report_url',
     ];
 
     /**

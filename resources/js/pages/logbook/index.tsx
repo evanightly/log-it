@@ -65,7 +65,7 @@ export default function LogbookIndex({ logbooks, filters = null, sort = null, fi
                 id: 'technician_name',
                 accessorKey: 'technician',
                 header: 'Technician',
-                cell: ({ row }) => <span className='text-sm font-medium text-foreground'>{row.original.technician.name}</span>,
+                cell: ({ row }) => <span className='text-sm font-medium text-foreground'>{row.original.technician?.name ?? '—'}</span>,
                 enableSorting: true,
                 enableFiltering: false,
             },
@@ -128,6 +128,30 @@ export default function LogbookIndex({ logbooks, filters = null, sort = null, fi
                 enableSorting: true,
                 enableFiltering: true,
                 filter: { type: 'daterange', placeholder: 'Filter by updated at...' },
+            },
+            {
+                id: 'drive_report_url',
+                header: 'Spreadsheet',
+                cell: ({ row }) => {
+                    const url = row.original.drive_report_url;
+
+                    if (!url) {
+                        return <span className='text-sm text-muted-foreground'>—</span>;
+                    }
+
+                    return (
+                        <a
+                            href={url}
+                            target='_blank'
+                            rel='noopener noreferrer'
+                            className='text-sm font-semibold text-primary underline-offset-4 hover:underline'
+                        >
+                            Buka Spreadsheet
+                        </a>
+                    );
+                },
+                enableSorting: false,
+                enableFiltering: false,
             },
             {
                 id: 'technician_id',

@@ -19,6 +19,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -84,11 +85,27 @@ class LogbookController extends BaseResourceController {
 
         $technician = $request->user();
 
+        $targetDate = Carbon::parse($request->input('date', now()->format('Y-m-d')));
+
+        $reportSpreadsheetUrl = Logbook::query()
+            ->whereNotNull('drive_report_url')
+            ->whereBetween('date', [$targetDate->copy()->startOfMonth()->toDateString(), $targetDate->copy()->endOfMonth()->toDateString()])
+            ->orderByRaw('COALESCE(drive_published_at, updated_at, created_at) desc')
+            ->value('drive_report_url');
+
+        if ($reportSpreadsheetUrl === null) {
+            $reportSpreadsheetUrl = Logbook::query()
+                ->whereNotNull('drive_report_url')
+                ->orderByRaw('COALESCE(drive_published_at, updated_at, created_at) desc')
+                ->value('drive_report_url');
+        }
+
         return Inertia::render('logbook/create', [
             'workLocations' => $workLocationPayload,
             'defaultDate' => now()->format('Y-m-d'),
             'technician' => $technician ? UserData::fromModel($technician)->toArray() : null,
             'maxAttachmentSizeMb' => (int) config('logbook.max_attachment_size_mb', 20),
+            'reportSpreadsheetUrl' => $reportSpreadsheetUrl,
         ]);
     }
 

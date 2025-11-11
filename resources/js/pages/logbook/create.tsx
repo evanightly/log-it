@@ -1,5 +1,6 @@
 import LogbookController from '@/actions/App/Http/Controllers/LogbookController';
 import InputError from '@/components/input-error';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -20,6 +21,7 @@ interface LogbookCreateProps {
     defaultDate: string;
     technician: App.Data.User.UserData | null;
     maxAttachmentSizeMb: number;
+    reportSpreadsheetUrl: string | null;
 }
 
 type FormData = {
@@ -31,7 +33,7 @@ type FormData = {
     evidences: File[];
 };
 
-export default function LogbookCreate({ workLocations, defaultDate, technician, maxAttachmentSizeMb }: LogbookCreateProps) {
+export default function LogbookCreate({ workLocations, defaultDate, technician, maxAttachmentSizeMb, reportSpreadsheetUrl }: LogbookCreateProps) {
     const { data, setData, post, processing, errors, progress } = useForm<FormData>({
         date: defaultDate,
         additional_notes: '',
@@ -262,6 +264,23 @@ export default function LogbookCreate({ workLocations, defaultDate, technician, 
                         </div>
                     </CardContent>
                 </Card>
+
+                {reportSpreadsheetUrl && (
+                    <Alert className='border-primary/50 bg-primary/5'>
+                        <AlertTitle>Laporan Bulanan Google Drive</AlertTitle>
+                        <AlertDescription>
+                            <p>Spreadsheet laporan bulan ini tersedia di Google Drive.</p>
+                            <a
+                                href={reportSpreadsheetUrl}
+                                target='_blank'
+                                rel='noopener noreferrer'
+                                className='text-primary underline-offset-4 hover:underline'
+                            >
+                                Lihat Spreadsheet
+                            </a>
+                        </AlertDescription>
+                    </Alert>
+                )}
 
                 <div className='flex flex-col items-start gap-3 sm:flex-row sm:items-center'>
                     <Button type='submit' disabled={processing}>

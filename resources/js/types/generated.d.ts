@@ -36,6 +36,7 @@ declare namespace App.Data.Logbook {
         drive_folder_id: string | null;
         drive_folder_url: string | null;
         drive_published_at: string | null;
+        drive_report_url: string | null;
     };
 }
 declare namespace App.Data.LogbookEvidence {

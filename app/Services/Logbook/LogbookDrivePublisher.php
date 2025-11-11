@@ -53,17 +53,30 @@ class LogbookDrivePublisher {
             'uploaded' => $uploadedCount,
         ]);
 
+        $folderId = $folderContext['folder']->getId();
+        $folderUrl = $folderContext['folder']->getWebViewLink();
+
         $logbook->forceFill([
-            'drive_folder_id' => $folderContext['folder']->getId(),
-            'drive_folder_url' => $folderContext['folder']->getWebViewLink(),
+            'drive_folder_id' => $folderId,
+            'drive_folder_url' => $folderUrl,
             'drive_published_at' => now(),
         ])->save();
 
         $this->notifyProgress($progressCallback, 'generating_spreadsheet', 'Memproses laporan Excel...', 90);
 
-        $this->generateMonthlySpreadsheet($logbook, $folderContext['root']);
+        $reportFile = $this->generateMonthlySpreadsheet($logbook, $folderContext['root']);
 
-        $this->notifyProgress($progressCallback, 'generating_spreadsheet', 'Laporan Excel diperbarui.', 95);
+        $reportUrl = $reportFile?->getWebViewLink();
+
+        $logbook->forceFill([
+            'drive_report_url' => $reportUrl,
+        ])->save();
+
+        $this->notifyProgress($progressCallback, 'generating_spreadsheet', 'Laporan Excel diperbarui.', 95, [
+            'report_url' => $reportUrl,
+            'report_file_id' => $reportFile?->getId(),
+            'folder_url' => $folderUrl,
+        ]);
     }
 
     /**
@@ -170,7 +183,7 @@ class LogbookDrivePublisher {
         return $fileName;
     }
 
-    private function generateMonthlySpreadsheet(Logbook $logbook, DriveFile $rootFolder): void {
+    private function generateMonthlySpreadsheet(Logbook $logbook, DriveFile $rootFolder): ?DriveFile {
         $date = $logbook->date?->copy() ?? now();
         $startOfMonth = $date->copy()->startOfMonth();
         $endOfMonth = $date->copy()->endOfMonth();
@@ -271,16 +284,22 @@ class LogbookDrivePublisher {
         $reportsFolder = $this->driveClient->ensureChildFolder($rootFolder->getId(), 'Laporan Bulanan', true);
         $fileName = $date->locale('id')->translatedFormat('F Y') . '.xlsx';
 
-        $reportFile = $this->driveClient->uploadOrReplaceFile(
-            $reportsFolder->getId(),
-            $fileName,
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            $temporaryPath,
-        );
+        try {
+            $reportFile = $this->driveClient->uploadOrReplaceFile(
+                $reportsFolder->getId(),
+                $fileName,
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                $temporaryPath,
+            );
 
-        $this->driveClient->setPubliclyReadable($reportFile->getId());
+            $this->driveClient->setPubliclyReadable($reportFile->getId());
 
-        @unlink($temporaryPath);
+            return $reportFile;
+        } finally {
+            @unlink($temporaryPath);
+        }
+
+        return null;
     }
 
     private function notifyProgress(?callable $callback, string $stage, string $message, int $progress, array $context = []): void {

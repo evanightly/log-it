@@ -2,7 +2,7 @@ import LogbookController from '@/actions/App/Http/Controllers/LogbookController'
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePoll } from '@inertiajs/react';
 import { Download, NotebookPen, Paperclip } from 'lucide-react';
 
 type LogbookRecord = App.Data.Logbook.LogbookData;
@@ -37,6 +37,8 @@ export default function LogbookShow({ record }: LogbookShowProps) {
 
         return new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(parsed);
     };
+
+    usePoll(2000);
 
     return (
         <AppLayout>
@@ -93,6 +95,16 @@ export default function LogbookShow({ record }: LogbookShowProps) {
                     </CardContent>
                 </Card>
 
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Google Drive</CardTitle>
+                    </CardHeader>
+                    <CardContent className='space-y-4'>
+                        <DriveLinkRow label='Folder Bukti' url={record.drive_folder_url} emptyMessage='Folder belum tersedia.' />
+                        <DriveLinkRow label='Spreadsheet Bulanan' url={record.drive_report_url} emptyMessage='Spreadsheet belum tersedia.' />
+                    </CardContent>
+                </Card>
+
                 <div className='grid gap-4 md:grid-cols-2'>
                     <Card>
                         <CardHeader>
@@ -127,6 +139,32 @@ function InfoRow({ label, value, className }: InfoRowProps) {
         <div className={className}>
             <span className='text-xs font-medium text-muted-foreground uppercase'>{label}</span>
             <p className='mt-1 text-sm text-foreground'>{value === null || value === undefined || value === '' ? '—' : String(value)}</p>
+        </div>
+    );
+}
+
+interface DriveLinkRowProps {
+    label: string;
+    url?: string | null;
+    emptyMessage?: string;
+}
+
+function DriveLinkRow({ label, url, emptyMessage = 'Tidak tersedia.' }: DriveLinkRowProps) {
+    return (
+        <div className='flex flex-col'>
+            <span className='text-xs font-medium text-muted-foreground uppercase'>{label}</span>
+            {url ? (
+                <a
+                    href={url}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='mt-1 inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline'
+                >
+                    Buka di Google Drive
+                </a>
+            ) : (
+                <p className='mt-1 text-sm text-muted-foreground'>{emptyMessage}</p>
+            )}
         </div>
     );
 }

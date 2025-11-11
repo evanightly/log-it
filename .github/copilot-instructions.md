@@ -113,7 +113,7 @@ This application is a Laravel application and its main Laravel ecosystems packag
             - The spreadsheet will contain all logbooks from all users on the current month and year
     - The images will be uploaded to their respective subfolder as before
 16. Revisions:
-- Add file spreadsheet link in logbook database table to store the link to monthly report spreadsheet in google drive
+- Add file spreadsheet link in logbook database table to store the link to monthly report spreadsheet in google drive (v)
 - [Karyawan] redirect to logbook create after login
 - [Karyawan] delete dashboard menu navigation
 - Tombol lihat laporan dihapus
@@ -121,7 +121,7 @@ This application is a Laravel application and its main Laravel ecosystems packag
 - [Admin] navigasi user 403 (v)
 - Filter teknisi di logbook (v)
 - [Karyawan] show logbook for themselves only 
-- Add technician column in logbook index page for admin and superadmin
+- Add technician column in logbook index page for admin and superadmin (v)
 
 ## Dev note
 

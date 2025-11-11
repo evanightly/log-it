@@ -57,13 +57,20 @@ class PublishLogbookToDrive implements ShouldQueue {
                 ]));
             });
 
+            $logbook->refresh();
+
             if ($userId) {
-                $this->broadcastProgress($userId, $logbook->getKey(), 'completed', 'Bukti logbook berhasil dipublikasikan.', 100);
+                $this->broadcastProgress($userId, $logbook->getKey(), 'completed', 'Bukti logbook berhasil dipublikasikan.', 100, [
+                    'folder_url' => $logbook->drive_folder_url,
+                    'report_url' => $logbook->drive_report_url,
+                ]);
             }
         } catch (Throwable $exception) {
             if ($userId) {
                 $this->broadcastProgress($userId, $logbook->getKey(), 'failed', 'Gagal memublikasikan bukti logbook.', 100, [
                     'error' => $exception->getMessage(),
+                    'folder_url' => $logbook->drive_folder_url,
+                    'report_url' => $logbook->drive_report_url,
                 ]);
             }
 

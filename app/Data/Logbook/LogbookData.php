@@ -34,6 +34,7 @@ class LogbookData extends Data {
         public ?string $drive_folder_id,
         public ?string $drive_folder_url,
         public ?string $drive_published_at,
+        public ?string $drive_report_url,
     ) {}
 
     public static function fromModel(Logbook $model): self {
@@ -61,6 +62,7 @@ class LogbookData extends Data {
             drive_folder_id: $model->drive_folder_id,
             drive_folder_url: $model->drive_folder_url,
             drive_published_at: $model->drive_published_at?->toIso8601String(),
+            drive_report_url: $model->drive_report_url,
         );
     }
 }
