@@ -58,7 +58,7 @@ class LogbookController extends BaseResourceController {
 
         $query = $this->buildIndexQuery($request);
 
-        $items = $query
+        $items = $query->with(['technician'])
             ->paginate($request->input('per_page'))
             ->appends($request->query());
 

@@ -62,6 +62,14 @@ export default function LogbookIndex({ logbooks, filters = null, sort = null, fi
                 enableFiltering: false,
             },
             {
+                id: 'technician_name',
+                accessorKey: 'technician',
+                header: 'Technician',
+                cell: ({ row }) => <span className='text-sm font-medium text-foreground'>{row.original.technician.name}</span>,
+                enableSorting: true,
+                enableFiltering: false,
+            },
+            {
                 id: 'date',
                 accessorKey: 'date',
                 header: 'Date',
